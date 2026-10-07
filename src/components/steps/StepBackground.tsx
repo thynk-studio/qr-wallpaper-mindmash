@@ -164,7 +164,7 @@ export function StepBackground({ value, gradient, onChange, onGradientChange, qr
     // Short screens (small Android phones): 6 px vertical spacing, after the preview reached its minimum.
     <div ref={rootRef} className="flex flex-col gap-3 pb-3 [@media(max-height:650px)]:gap-1.5 [@media(max-height:650px)]:pb-1.5">
       <h1 data-step-heading tabIndex={-1} className={stepTitle}>
-        Your background
+        Choose your background
       </h1>
       <div ref={previewRef} className="flex justify-center" style={{ height: previewH }}>
         {preview(previewH)}

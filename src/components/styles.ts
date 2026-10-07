@@ -41,6 +41,12 @@ export const buttonSecondary =
   'hover:bg-ink/5 disabled:opacity-40 ' +
   focusRing
 
+/** Destructive action ("Delete" in the confirmation): red fill, white text (5.6:1), same leaf shape. */
+export const buttonDanger =
+  'inline-flex h-[52px] min-w-0 items-center justify-center gap-2 rounded-leaf border-2 border-danger bg-danger px-4 text-[15px] leading-none font-bold text-white uppercase ' +
+  'hover:brightness-110 disabled:opacity-40 ' +
+  focusRing
+
 /** Smaller secondary (Upload LinkedIn QR code): 44 px, still a full touch target, leaf shape scaled to its height. */
 export const buttonSecondarySmall = buttonSecondary.replace('h-[52px]', 'h-11').replace('text-[15px]', 'text-[14px]').replace('rounded-leaf', 'rounded-leaf-sm')
 

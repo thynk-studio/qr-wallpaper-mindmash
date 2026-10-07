@@ -137,8 +137,12 @@ export const GRADIENT_STYLES = ['top', 'corner', 'diagonal', 'bottom'] as const
 export type GradientStyle = (typeof GRADIENT_STYLES)[number]
 export const GRADIENT_STYLE_NAMES: Record<GradientStyle, string> = { top: 'Top', corner: 'Corner', diagonal: 'Diagonal', bottom: 'Bottom' }
 
-/** ConnAct's Glow stops ([position along the fade, Glow opacity]), peak 0.28. Positions are kept as they are. */
-const CONNACT_GLOW_STOPS = [
+/**
+ * Every gradient: a solid Background color plus one Glow in the Glow color that fades to fully transparent, with
+ * ConnAct's five stops ([position along the fade, Glow opacity], peak 0.28). Each style scales the opacities to its own
+ * peak (GRADIENT_GEOMETRY), keeping the positions, so the fade keeps its shape.
+ */
+export const GLOW_STOPS = [
   [0, 0.28],
   [0.22, 0.17],
   [0.45, 0.08],
@@ -147,41 +151,27 @@ const CONNACT_GLOW_STOPS = [
 ] as const
 
 /**
- * Glow opacity at its strongest point. Deliberately stronger than ConnAct's 0.28 (DESIGN.md §7): indigo on navy is too
- * faint there. Every stop's opacity is scaled by the same factor, so the fade keeps its shape.
- */
-export const GLOW_PEAK = 0.6
-
-/**
- * Every gradient: a solid Background color plus one Glow in the Glow color that fades to fully transparent,
- * with these five stops ([position along the fade, Glow opacity]).
- */
-export const GLOW_STOPS: readonly (readonly [number, number])[] = CONNACT_GLOW_STOPS.map(([p, a]) => [p, (a * GLOW_PEAK) / CONNACT_GLOW_STOPS[0][1]] as const)
-
-/**
- * Style geometry, as fractions of the wallpaper. Each keeps at least 70 % of the wallpaper at the plain
- * Background color or nearly so (Glow opacity under 0.05):
- * - top / corner ("ellipse"): an elliptical glow, radius 130 % of the width × 45 % of the height, centered
- *   above the top-left (86 % near Background) or below the bottom-right (87 %)
+ * Style geometry, as fractions of the wallpaper, and each style's Glow peak. Ported from ConnAct, then made stronger
+ * (DESIGN.md §7, deliberately different from ConnAct): every style is about as visible as Bottom, whose brightest point
+ * is 0.6, and none puts more glow behind the QR code than Bottom does (opacity 0.17 at most there).
+ * - top / corner ("ellipse"): an elliptical glow, centered above the top-left or below the bottom-right.
+ *   Top: 150 % of the width × 70 % of the height, peak 0.75 (ConnAct: 130 % × 45 %, peak 0.28).
+ *   Corner: 150 % × 55 %, centered a little further into the corner (90 % / 110 %), peak 0.9 (ConnAct: 130 % × 45 % at
+ *   85 % / 108 %, peak 0.28). It stays a corner glow, so it covers less of the screen than Bottom, at the same brightness.
  * - diagonal / bottom ("band"): a straight fade in a CSS direction (160°: from the top left toward the bottom
- *   right; 0°: from the bottom edge upward). `reach`: how far the fade goes, as a share of the full
- *   distance: 52 % along the diagonal (71 % near Background) and 48 % of the height (71 %).
+ *   right; 0°: from the bottom edge upward). `reach`: how far the fade goes, as a share of the full distance
+ *   (unchanged from ConnAct). Diagonal peak 0.7, Bottom peak 0.6.
  */
 export const GRADIENT_GEOMETRY = {
-  top: { kind: 'ellipse', radiusX: 1.3, radiusY: 0.45, centerX: 0.2, centerY: -0.08 },
-  corner: { kind: 'ellipse', radiusX: 1.3, radiusY: 0.45, centerX: 0.85, centerY: 1.08 },
-  diagonal: { kind: 'band', direction: 160, reach: 0.52 },
-  bottom: { kind: 'band', direction: 0, reach: 0.48 },
+  top: { kind: 'ellipse', radiusX: 1.5, radiusY: 0.7, centerX: 0.2, centerY: -0.08, peak: 0.75 },
+  corner: { kind: 'ellipse', radiusX: 1.5, radiusY: 0.55, centerX: 0.9, centerY: 1.1, peak: 0.9 },
+  diagonal: { kind: 'band', direction: 160, reach: 0.52, peak: 0.7 },
+  bottom: { kind: 'band', direction: 0, reach: 0.48, peak: 0.6 },
 } as const
 
 /** The preselected wallpaper (DESIGN.md §7): style Top, navy Background, indigo Glow. */
 export const GRADIENT_DEFAULT = { style: 'top', base: BRAND.navy, glow: BRAND.indigo } as const
 
-/**
- * The gradient swatch and the Style thumbnails (48 / 44 px) use the same shape with a slightly stronger Glow (peak 0.65)
- * so it reads at that size; close to the wallpaper's own peak, so they look like the wallpaper.
- */
-export const SWATCH_GLOW_PEAK = 0.65
 
 /* ---------- Preview (phone mockup on steps 2–4) ---------- */
 
@@ -211,6 +201,8 @@ export const UI_CONTRAST_CHECKS: ContrastCheck[] = [
   { name: 'Text actions on surface card (Test link, Edit)', fg: UI.action, bg: UI.surface, min: 4.5 },
   { name: 'Button text on lime', fg: UI.onAccent, bg: UI.accent, min: 4.5 },
   { name: 'Error text on page', fg: UI.error, bg: UI.page, min: 4.5 },
+  { name: 'Delete button: white text on red', fg: BRAND.white, bg: UI.error, min: 4.5 },
+  { name: 'Delete my data link on page', fg: UI.error, bg: UI.page, min: 4.5 },
   { name: 'Input outline on page', fg: UI.fieldBorder, bg: UI.page, min: 3 },
   { name: 'Input outline on input fill', fg: UI.fieldBorder, bg: UI.input, min: 3 },
   { name: 'Focus ring on page', fg: UI.focus, bg: UI.page, min: 3 },

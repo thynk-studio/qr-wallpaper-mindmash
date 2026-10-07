@@ -191,22 +191,24 @@ Do not recolor or distort the logo beyond that. If a light version already exist
 ## 7. Wallpaper
 
 ### Background options
-Step 3 is ported from the ConnAct edition (same logic, geometry and stops); only the colors and the light theme differ.
+Step 3 ("Choose your background") is ported from the ConnAct edition (same logic and stop positions); the colors, the light theme and the glow strength differ (see below).
 - Chip row, circles with labels below, in this order: **Black** `#000000`, **Indigo** `#5363EE`, **Off-white** `#F5F4EF`, **Gradient**, **Custom** (rainbow wheel). Every chip has a visible 1px `#BDBBB0` border (Off-white sits on the off-white page). Lime and white are not presets; both stay available through Custom.
 - Default selection on first load, and the fallback for any invalid stored value: the gradient. Black is only used when the user picks it.
 - Below the chips: ONE card with a two-tab switch, SOLID | GRADIENT. The card follows the chip: a solid chip (Black, Indigo, Off-white, Custom) shows SOLID, the Gradient chip shows GRADIENT. Tapping a tab switches the mode and selects the matching chip. Custom opens the mode used last.
   - SOLID: saturation/brightness square, hue slider, swatch and HEX field, all prefilled with the current color. Editing selects Custom (unless the result is a preset color).
   - GRADIENT: STYLE, four 44px thumbnails: **Top** (default), **Corner**, **Diagonal**, **Bottom**. COLORS: two pill fields, **Background** and **Glow** (color dot, label, hex); tapping one opens the color picker for it.
-- The gradient: a solid Background plus one Glow that fades to transparent with five stops at 0 / 22 / 45 / 70 / 100 % (ConnAct's positions). Glow opacity: 0.6 → 0.364 → 0.171 → 0.064 → 0.
-  - **Deliberately different from ConnAct:** ConnAct peaks at 0.28 (0.28 → 0.17 → 0.08 → 0.03 → 0). Indigo on navy is too faint at that strength, so the peak is 0.6 and every stop's opacity is scaled by the same factor (token `GLOW_PEAK`). Compared at 0.28, 0.45 and 0.6 on the default; 0.6 is the strongest that keeps at least 70 % of the wallpaper at nearly the plain Background (Glow opacity under 0.05): Top 76.8 %, Corner 77.8 %. The band styles share the peak and drop below that rule: Diagonal 61.7 %, Bottom 63.4 % (they already reach only 71.8 / 71.4 % at ConnAct's 0.28).
-  - Geometry, as fractions of the wallpaper:
-  - Top: elliptical glow, radius 130 % of the width × 45 % of the height, centered at 20 % / −8 %.
-  - Corner: the same ellipse, centered at 85 % / 108 %.
-  - Diagonal: a straight fade at 160° (top left toward bottom right), reaching 52 % of the way.
-  - Bottom: a straight fade at 0° (from the bottom edge up), reaching 48 % of the height.
-  - The chip swatch and the Style thumbnails use the same shape with a slightly stronger Glow peak (0.65, just above the wallpaper's 0.6) so they read at 48 / 44px and look like the wallpaper.
+- The gradient: a solid Background plus one Glow that fades to transparent with five stops at 0 / 22 / 45 / 70 / 100 % (ConnAct's positions). Each style scales ConnAct's opacities (0.28 → 0.17 → 0.08 → 0.03 → 0) to its own peak.
+  - **Deliberately different from ConnAct:** at ConnAct's 0.28, indigo on navy is too faint, and on the live site only Bottom read well. Every style is now about as visible as Bottom, and none puts more glow behind the QR code than Bottom does (at most opacity 0.17 in the QR area). Measured on a 1179 × 2556 wallpaper with white glow on black:
+    | Style | Geometry (fractions of the wallpaper) | Peak | Brightest on screen | Mean glow | Max in QR area |
+    |---|---|---|---|---|---|
+    | Top (default) | ellipse 150 % × 70 % at 20 % / −8 % (ConnAct: 130 % × 45 %) | 0.75 | 0.60 | 0.098 | 0.053 |
+    | Corner | ellipse 150 % × 55 % at 90 % / 110 % (ConnAct: 130 % × 45 % at 85 % / 108 %) | 0.9 | 0.59 | 0.066 | 0.168 |
+    | Diagonal | band 160°, reach 52 % (unchanged) | 0.7 | 0.70 (top-left corner, behind the clock) | 0.098 | 0.035 |
+    | Bottom | band 0°, reach 48 % (unchanged) | 0.6 | 0.60 | 0.099 | 0.167 |
+    Corner stays a corner glow: as bright as Bottom, but over a smaller area, because a larger one would sit behind the QR code. The old 70 %-near-plain rule from ConnAct no longer holds for the stronger glows (54–63 % now).
+  - The Gradient chip and the Style thumbnails draw exactly the wallpaper's gradient (same shape and peak), so they match it.
   - Default: style Top, Background navy `#0E1A27`, Glow indigo `#5363EE`.
-  - CSS reference (default): `radial-gradient(130% 45% at 20% -8%, rgba(83,99,238,0.6) 0%, rgba(83,99,238,0.3643) 22%, rgba(83,99,238,0.1714) 45%, rgba(83,99,238,0.0643) 70%, rgba(83,99,238,0) 100%), #0E1A27`. The canvas draws the same geometry and stops, dithered ±1 level so it shows no bands.
+  - CSS reference (default): `radial-gradient(150% 70% at 20% -8%, rgba(83,99,238,0.75) 0%, rgba(83,99,238,0.4554) 22%, rgba(83,99,238,0.2143) 45%, rgba(83,99,238,0.0804) 70%, rgba(83,99,238,0) 100%), #0E1A27`. The canvas draws the same geometry and stops, dithered ±1 level so it shows no bands.
 - Stored as `#RRGGBB` or `gradient:<style>:#BASE:#GLOW` (for example `gradient:top:#0E1A27:#5363EE`). The gradient's style and colors are also kept separately, so they survive while a solid is selected.
 - No photos, no other gradients.
 
@@ -248,7 +250,10 @@ Preview safe-zone guides: lime at 70% on dark wallpapers, black at 45% on light 
 
 Unchanged from the Bits & Pretzels edition.
 
-Screen "Your LinkedIn" shows a field with a fixed prefix `linkedin.com/in/` and an editable part after it, plus a sub-line: "Type your profile name or paste your full LinkedIn link. Or upload a screenshot of your QR code."
+Screen "Your LinkedIn" (Step 1):
+- Intro: "Your wallpaper needs the link to your LinkedIn profile. Paste it, or upload a screenshot of your LinkedIn QR code. We read the link from the screenshot, so you don't have to look it up."
+- A field with a fixed prefix `linkedin.com/in/` and an editable part after it, the Upload button, and under it: "Open your QR code in the LinkedIn app, take a screenshot, and choose it here." (no LinkedIn menu names) and "The image is read on your device and not uploaded." (true: the image is decoded in the browser).
+- No Back button; Next is full width and always tappable. Tapped without a valid link it stays on the step, shows an inline error under the field (role="alert") and moves focus to the field: "Add your LinkedIn profile link or upload your LinkedIn QR code to continue." for an empty field, the specific error below for invalid text. The message goes away once a valid link is set.
 
 Parsing rules (run on `input` and on `paste`, after the paste lands):
 1. Trim whitespace.
@@ -264,7 +269,12 @@ Parsing rules (run on `input` and on `paste`, after the paste lands):
 
 ## 8. Save screen
 
-Unchanged. Preview with lock screen overlay toggle and dashed safe-zone guides. Summary list with full-width tappable rows: LinkedIn profile (Edit), Details (Edit), Background (Edit). Privacy line and "Delete my data" below the list.
+Preview with lock screen overlay toggle and dashed safe-zone guides. Summary list with full-width tappable rows: LinkedIn profile (Edit), Details (Edit), Background (Edit).
+- Under the rows: "Everything you enter stays in this browser only. We do not send it to anyone." Checked in the source and the built app: nothing sends user input anywhere (no analytics, no external requests; the QR screenshot is decoded on the device). Only actions the user starts leave the page: the phone's share sheet, and "Test link", which opens the LinkedIn profile.
+- Below it a clear text button "Delete my data" (red, underlined, 44 px tap area). It opens a confirmation: "Delete your data?" / "This removes your name, title, company, LinkedIn link and background from this browser. Wallpapers you already saved stay on your phone." with "Delete" (red) and "Keep" (focused first). Delete clears the saved data and returns to Welcome, which shows "Your data was deleted from this browser."
+
+### Saved screen
+The device decides what is shown: on an iPhone or iPad only the iPhone steps, on an Android phone only the Android steps, no tabs. Only on a computer or an unknown device both, with iPhone / Android tabs and the note "Send the image to your phone first, for example by AirDrop or email."
 
 ## 9. Things to avoid
 
@@ -283,7 +293,7 @@ Unchanged. Detect the size of the phone the app is opened on (screen size x devi
 
 ## Screen layout reference
 
-Mobile steps follow the Bits & Pretzels app: Welcome, Step 1 Your LinkedIn, Step 2 About you, Step 3 Your background, Step 4 Save your wallpaper. Step label and 4px progress bar on top, scrolling content, fixed bottom bar with Back (outlined) and Next or Save (filled), both in the leaf shape. Labels on the left with "optional" and the character count on the right of the label row (name 40, title 25, company 25 as in B&P). "Show QR code only" is a switch directly under the step title "About you": when on, the wallpaper leaves out name, title and company; the fields stay editable and keep their text. Step 2: the content preview card scales down as a whole so it always fits above the bottom bar (switch on or off), like the Step 3 preview. Step 3: phone preview that fits the remaining height, one row of chips with labels (Black, Indigo, Off-white, Gradient, Custom), one card below with SOLID | GRADIENT (section 7). Step 4: cropped preview with dashed safe zone lines, overlay switch, Edit rows, "Your data stays on this device. Delete my data".
+Mobile steps follow the Bits & Pretzels app: Welcome, Step 1 Your LinkedIn, Step 2 About you, Step 3 Choose your background, Step 4 Save your wallpaper. Step label and 4px progress bar on top, scrolling content, fixed bottom bar with Back (outlined) and Next or Save (filled), both in the leaf shape; Step 1 has Next only, full width. Labels on the left with "optional" and the character count on the right of the label row (name 40, title 25, company 25 as in B&P). "Show QR code only" is a switch directly under the step title "About you": when on, the Name, Title and Company fields (and their counts) are hidden, only the switch and a larger preview of the QR code remain, and the wallpaper leaves out the text; the fields keep their text for when it is switched off. Step 2: the content preview card scales down as a whole so it always fits above the bottom bar (switch on or off), like the Step 3 preview. Step 3: phone preview that fits the remaining height, one row of chips with labels (Black, Indigo, Off-white, Gradient, Custom), one card below with SOLID | GRADIENT (section 7). Step 4: cropped preview with dashed safe zone lines, overlay switch, Edit rows, privacy line and "Delete my data" (section 8).
 
 ## App UI theme (steps 1 to 4): light, like the website
 

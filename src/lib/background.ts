@@ -1,4 +1,4 @@
-import { GLOW_STOPS, GRADIENT_DEFAULT, GRADIENT_GEOMETRY, GRADIENT_STYLES, SWATCH_GLOW_PEAK, WALLPAPER, withAlpha, type GradientStyle } from '../config/tokens'
+import { GLOW_STOPS, GRADIENT_DEFAULT, GRADIENT_GEOMETRY, GRADIENT_STYLES, WALLPAPER, withAlpha, type GradientStyle } from '../config/tokens'
 import { contrastRatio, normalizeHex } from './contrast'
 
 /** A gradient: one of four styles, a Background color and a Glow color that fades out (see GRADIENT_GEOMETRY). */
@@ -50,15 +50,15 @@ export function parseGradient(value: unknown): Gradient | null {
 
 type Stop = [number, number]
 
-/** The five Glow stops, with the peak scaled (the swatch uses a stronger peak). */
-const stops = (peak: number): Stop[] => GLOW_STOPS.map(([p, a]) => [p, (a * peak) / GLOW_STOPS[0][1]])
+/** The five Glow stops, scaled to a style's peak. */
+const stops = (style: GradientStyle): Stop[] => GLOW_STOPS.map(([p, a]) => [p, (a * GRADIENT_GEOMETRY[style].peak) / GLOW_STOPS[0][1]])
 
 const pct = (n: number) => `${+(n * 100).toFixed(2)}%`
 
-/** A gradient as CSS: thumbnails, the swatch (stronger Glow) and the Welcome screen. The wallpaper draws the same on canvas. */
-export function gradientCss(g: Gradient, peak: number = GLOW_STOPS[0][1]): string {
+/** A gradient as CSS: the Style thumbnails and the Gradient chip. The wallpaper draws exactly the same on canvas. */
+export function gradientCss(g: Gradient): string {
   const geo = GRADIENT_GEOMETRY[g.style]
-  const list = stops(peak)
+  const list = stops(g.style)
   if (geo.kind === 'ellipse') {
     const cs = list.map(([p, a]) => `${withAlpha(g.glow, +a.toFixed(4))} ${pct(p)}`).join(', ')
     return `radial-gradient(${pct(geo.radiusX)} ${pct(geo.radiusY)} at ${pct(geo.centerX)} ${pct(geo.centerY)}, ${cs}), ${g.base}`
@@ -67,8 +67,8 @@ export function gradientCss(g: Gradient, peak: number = GLOW_STOPS[0][1]): strin
   return `linear-gradient(${geo.direction}deg, ${cs}), ${g.base}`
 }
 
-/** The gradient swatch in the chip row: the same shape with a stronger Glow, so it reads at 48 px. */
-export const swatchCss = (g: Gradient) => gradientCss(g, SWATCH_GLOW_PEAK)
+/** The Gradient chip and the Style thumbnails: the wallpaper's own gradient (same shape and strength), so they match it. */
+export const swatchCss = (g: Gradient) => gradientCss(g)
 
 /**
  * Random ±1 level per color channel over a region, so smooth dark gradients don't show bands on 8-bit
@@ -100,7 +100,7 @@ export function fillBackground(ctx: CanvasRenderingContext2D, W: number, H: numb
   ctx.fillStyle = bg.base
   ctx.fillRect(0, 0, W, H)
   const geo = GRADIENT_GEOMETRY[bg.style]
-  const list = stops(GLOW_STOPS[0][1])
+  const list = stops(bg.style)
   if (geo.kind === 'ellipse') {
     // Elliptical glow, as in CSS (rx ry at cx cy): a circle of radius rx, squashed.
     const rx = geo.radiusX * W
@@ -136,8 +136,8 @@ type Rgb = [number, number, number]
 const rgb = (hex: string): Rgb => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)) as Rgb
 
 /** Glow opacity at position t along the fade (0 = strongest, 1 = gone), linear between the stops. */
-function glowAlpha(t: number): number {
-  const list = stops(GLOW_STOPS[0][1])
+function glowAlpha(style: GradientStyle, t: number): number {
+  const list = stops(style)
   if (t <= 0) return list[0][1]
   for (let i = 1; i < list.length; i++)
     if (t <= list[i][0]) {
@@ -161,7 +161,7 @@ export function gradientAt(g: Gradient, x: number, y: number, W: number, H: numb
     const half = (Math.abs(W * dx) + Math.abs(H * dy)) / 2
     t = ((x - W / 2) * dx + (y - H / 2) * dy + half) / (2 * half) / geo.reach
   }
-  const al = glowAlpha(t)
+  const al = glowAlpha(g.style, t)
   const [b, gl] = [rgb(g.base), rgb(g.glow)]
   return [0, 1, 2].map((i) => b[i] + (gl[i] - b[i]) * al) as Rgb
 }

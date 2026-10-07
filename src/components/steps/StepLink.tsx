@@ -1,15 +1,23 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { cleanProfileInput, looksLikeLink, normalizeLinkedIn, PROFILE_PREFIX, type LinkedInError } from '../../lib/linkedin'
-import { buttonSecondarySmall, cardClass, focusRing, introClass, labelRow, stepTitle, textAction } from '../styles'
+import { buttonSecondarySmall, cardClass, focusRing, helpClass, introClass, labelRow, stepTitle, textAction } from '../styles'
 
 type Props = {
   /** The LinkedIn profile name (the part after linkedin.com/in/). */
   url: string
   onUrlChange: (name: string) => void
+  /** Goes up each time Next (or Done) is tapped without a valid link: show why and move focus to the field. */
+  attempt: number
 }
 
-/** Step 1 (mockup screen 2): fixed "linkedin.com/in/" prefix, or a QR screenshot. */
-export function StepLink({ url, onUrlChange }: Props) {
+/** Shown when Next is tapped with the field empty (an invalid value shows its own, more specific error). */
+export const LINK_REQUIRED = 'Add your LinkedIn profile link or upload your LinkedIn QR code to continue.'
+
+/**
+ * Step 1: fixed "linkedin.com/in/" prefix, or a QR screenshot. Next is always tappable; without a valid link it shows
+ * an inline error under the field (role="alert") and focuses the field instead of moving on.
+ */
+export function StepLink({ url, onUrlChange, attempt }: Props) {
   const fileRef = useRef<HTMLInputElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
   const [touched, setTouched] = useState(false)
@@ -21,8 +29,18 @@ export function StepLink({ url, onUrlChange }: Props) {
   const result = normalizeLinkedIn(url)
   // Wrong characters, short links and other LinkedIn pages show right away; "too short" only after leaving the field.
   const LATER: LinkedInError[] = ['empty', 'too-short']
-  const fieldError = !result.ok && url.trim() !== '' && (touched || !LATER.includes(result.code)) ? result.error : null
-  const error = pasteError ?? fieldError
+  // Next tapped (since this screen opened) without a valid link: errors show right away, and an empty field gets the
+  // "required" message. Both go away once a valid link is set.
+  const [attemptAtOpen] = useState(attempt)
+  const required = attempt > attemptAtOpen
+  const fieldError = !result.ok && url.trim() !== '' && (touched || required || !LATER.includes(result.code)) ? result.error : null
+  const requiredError = required && !result.ok && url.trim() === '' ? LINK_REQUIRED : null
+  const error = pasteError ?? fieldError ?? requiredError
+
+  // Each tap on Next without a valid link moves focus to the field.
+  useEffect(() => {
+    if (attempt > attemptAtOpen) inputRef.current?.focus()
+  }, [attempt, attemptAtOpen])
 
   /** Cleans a typed or pasted value: a full link or "@handle" becomes the clean handle. */
   function applyInput(raw: string, pasted: boolean) {
@@ -73,7 +91,9 @@ export function StepLink({ url, onUrlChange }: Props) {
       <h1 data-step-heading tabIndex={-1} className={stepTitle}>
         Your LinkedIn
       </h1>
-      <p className={introClass}>Paste your profile link, or upload a screenshot of your LinkedIn QR code.</p>
+      <p className={introClass}>
+        Your wallpaper needs the link to your LinkedIn profile. Paste it, or upload a screenshot of your LinkedIn QR code. We read the link from the screenshot, so you don’t have to look it up.
+      </p>
 
       <div className="flex flex-col gap-1.5">
         <label htmlFor="linkedin-url" className={labelRow}>
@@ -118,7 +138,7 @@ export function StepLink({ url, onUrlChange }: Props) {
         </div>
         <div id="linkedin-url-error" aria-live="polite">
           {error && (
-            <p role="alert" className="pt-1 text-[14px] font-medium text-danger">
+            <p key={attempt} role="alert" className="pt-1 text-[14px] font-medium text-danger">
               {error}
             </p>
           )}
@@ -133,6 +153,11 @@ export function StepLink({ url, onUrlChange }: Props) {
       <button type="button" className={`${buttonSecondarySmall} w-full`} onClick={() => fileRef.current?.click()} disabled={busy} >
         {busy ? 'Reading QR code…' : 'Upload LinkedIn QR code'}
       </button>
+      <div className="-mt-1.5 flex flex-col gap-1">
+        <p className={helpClass}>Open your QR code in the LinkedIn app, take a screenshot, and choose it here.</p>
+        {/* True: decodeQr.ts reads the image in the browser (local object URL, canvas, jsQR); nothing is sent anywhere. */}
+        <p className={helpClass}>The image is read on your device and not uploaded.</p>
+      </div>
       {uploadStatus && (
         <p role={uploadStatus.kind === 'error' ? 'alert' : 'status'} className={`text-[14px] font-medium ${uploadStatus.kind === 'error' ? 'text-danger' : 'text-ink'}`}>
           {uploadStatus.text}

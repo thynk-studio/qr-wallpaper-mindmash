@@ -2,7 +2,11 @@ import mindmashLogo from '../../../assets/mindmash-logo-light.svg'
 import { WELCOME, WELCOME_BACKGROUND } from '../../config/tokens'
 import { buttonPrimary } from '../styles'
 
-type Props = { onStart: () => void }
+type Props = {
+  onStart: () => void
+  /** One-time message at the top (after "Delete my data"). */
+  notice?: string | null
+}
 
 /** Small solid lime heart for the footer, about the height of the text. */
 function Heart() {
@@ -18,10 +22,20 @@ function Heart() {
  * space above the text (raised a little, as on Mindmash's own lock screen); at the bottom the small label, the headline
  * ("YOUR LINKEDIN." / "RIGHT ON YOUR" / "LOCK SCREEN." in lime), the button and the footer.
  */
-export function Welcome({ onStart }: Props) {
+export function Welcome({ onStart, notice }: Props) {
   return (
     <div className="welcome h-full" style={{ background: WELCOME_BACKGROUND }}>
       <div className="relative mx-auto flex h-full max-w-[480px] flex-col overflow-hidden px-[22px] pt-[max(24px,calc(env(safe-area-inset-top)+12px))] pb-[max(24px,env(safe-area-inset-bottom))]">
+        <div role="status" className="min-h-0">
+          {notice && (
+            <p className="flex items-center gap-2 rounded-btn border border-welcome-muted/40 bg-black/25 px-3.5 py-2.5 text-[14px] font-medium text-welcome-ink">
+              <svg viewBox="0 0 16 16" className="size-4 shrink-0" aria-hidden="true">
+                <path d="M3 8.5l3 3 7-7" fill="none" stroke={WELCOME.accent} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+              {notice}
+            </p>
+          )}
+        </div>
         {/* Centered in the free space, then raised ~110 px (on a 390 × 844 phone) so it doesn't crowd the text. */}
         <div className="flex min-h-0 flex-1 items-center justify-center">
           <img src={mindmashLogo} alt="Mindmash" className="block h-auto w-[78%] max-w-[300px] -translate-y-[min(110px,13dvh)]" />

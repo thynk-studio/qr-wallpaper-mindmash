@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { BRAND, GLOW_STOPS, SWATCH_GLOW_PEAK, GRADIENT_DEFAULT, GRADIENT_STYLES, OFF_WHITE, UI_CONTRAST_CHECKS, WALLPAPER_CONTRAST_CHECKS, WALLPAPER_PRESETS } from '../config/tokens'
+import { BRAND, GLOW_STOPS, GRADIENT_DEFAULT, GRADIENT_GEOMETRY, GRADIENT_STYLES, OFF_WHITE, UI_CONTRAST_CHECKS, WALLPAPER_CONTRAST_CHECKS, WALLPAPER_PRESETS } from '../config/tokens'
 import { CONTENT_AREA, gradientAt, gradientColorsIn, gradientCss, swatchCss, themeFor, wallpaperTheme, type Gradient } from './background'
 import { contrastRatio, normalizeHex, qrGate } from './contrast'
 
@@ -111,45 +111,53 @@ describe('wallpaper colors (DESIGN.md §7)', () => {
 })
 
 describe('the gradient (DESIGN.md §7, ported from the ConnAct edition)', () => {
-  it('matches the ConnAct geometry for the default (Top), with the stronger Mindmash peak (0.6, stops scaled)', () => {
+  it('keeps ConnAct\'s stop positions; the default (Top) has its stronger Mindmash glow', () => {
     expect(GLOW_STOPS.map(([p]) => p)).toEqual([0, 0.22, 0.45, 0.7, 1])
     expect(gradientCss(GRADIENT_DEFAULT)).toBe(
-      'radial-gradient(130% 45% at 20% -8%, rgba(83, 99, 238, 0.6) 0%, rgba(83, 99, 238, 0.3643) 22%, rgba(83, 99, 238, 0.1714) 45%, rgba(83, 99, 238, 0.0643) 70%, rgba(83, 99, 238, 0) 100%), #0E1A27',
+      'radial-gradient(150% 70% at 20% -8%, rgba(83, 99, 238, 0.75) 0%, rgba(83, 99, 238, 0.4554) 22%, rgba(83, 99, 238, 0.2143) 45%, rgba(83, 99, 238, 0.0804) 70%, rgba(83, 99, 238, 0) 100%), #0E1A27',
     )
   })
 
-  // ConnAct's rule: at least 70 % of the wallpaper stays at the plain Background or nearly so (Glow opacity under 0.05).
-  // With the stronger peak this holds for the ellipse styles (Top, the default, and Corner); the band styles
-  // (Diagonal, Bottom) drop to about 62 % (see DESIGN.md §7).
-  it.each(['top', 'corner'] as const)('%s keeps at least 70 %% of the wallpaper at nearly the plain Background', (style) => {
-    const [W, H] = [1179, 2556]
-    const g: Gradient = { style, base: '#000000', glow: '#FFFFFF' }
-    let n = 0
-    let plain = 0
-    for (let y = 0; y < H; y += 12)
-      for (let x = 0; x < W; x += 12) {
-        n++
-        if (gradientAt(g, x + 0.5, y + 0.5, W, H)[0] / 255 < 0.05) plain++
-      }
-    expect(plain / n).toBeGreaterThanOrEqual(0.7)
+  it('bands use the CSS direction and reach; the chip and thumbnails are exactly the wallpaper gradient', () => {
+    expect(gradientCss({ ...GRADIENT_DEFAULT, style: 'bottom' })).toMatch(/^linear-gradient\(0deg, rgba\(83, 99, 238, 0\.6\) 0%, .* rgba\(83, 99, 238, 0\) 48%\), #0E1A27$/)
+    expect(gradientCss({ ...GRADIENT_DEFAULT, style: 'diagonal' })).toMatch(/^linear-gradient\(160deg, rgba\(83, 99, 238, 0\.7\) 0%, .* 52%\), #0E1A27$/)
+    for (const style of GRADIENT_STYLES) expect(swatchCss({ ...GRADIENT_DEFAULT, style })).toBe(gradientCss({ ...GRADIENT_DEFAULT, style }))
   })
 
-  it('bands use the CSS direction and reach; the swatch peaks at 0.65', () => {
-    expect(gradientCss({ ...GRADIENT_DEFAULT, style: 'bottom' })).toMatch(/^linear-gradient\(0deg, rgba\(83, 99, 238, 0\.6\) 0%, .* rgba\(83, 99, 238, 0\) 48%\), #0E1A27$/)
-    expect(gradientCss({ ...GRADIENT_DEFAULT, style: 'diagonal' })).toMatch(/^linear-gradient\(160deg, .* 52%\), #0E1A27$/)
-    expect(swatchCss(GRADIENT_DEFAULT)).toContain('rgba(83, 99, 238, 0.65) 0%')
-    expect(SWATCH_GLOW_PEAK).toBeGreaterThanOrEqual(GLOW_STOPS[0][1])
+  // DESIGN.md §7: every style is about as visible as Bottom (its brightest point on screen 0.55–0.75; Bottom's is 0.6,
+  // Diagonal's 0.7 sits in the top-left corner, behind the clock), and none puts more glow behind the QR area
+  // (x 22–78 %, y 48–78 %) than Bottom does.
+  const glowStats = (style: (typeof GRADIENT_STYLES)[number]) => {
+    const [W, H] = [1179, 2556]
+    const g: Gradient = { style, base: '#000000', glow: '#FFFFFF' }
+    let brightest = 0
+    let qr = 0
+    for (let y = 0; y < H; y += 12)
+      for (let x = 0; x < W; x += 12) {
+        const a = gradientAt(g, x + 0.5, y + 0.5, W, H)[0] / 255
+        brightest = Math.max(brightest, a)
+        if (x > 0.22 * W && x < 0.78 * W && y > 0.48 * H && y < 0.78 * H) qr = Math.max(qr, a)
+      }
+    return { brightest, qr }
+  }
+  it.each(GRADIENT_STYLES)('%s is about as bright as Bottom and keeps the QR area at most as glowing as Bottom', (style) => {
+    const bottom = glowStats('bottom')
+    const s = glowStats(style)
+    expect(s.brightest).toBeGreaterThanOrEqual(0.55)
+    expect(s.brightest).toBeLessThanOrEqual(0.75)
+    expect(s.qr).toBeLessThanOrEqual(bottom.qr + 0.005)
+    expect(GRADIENT_GEOMETRY[style].peak).toBeLessThanOrEqual(1)
   })
 
   it.each(GRADIENT_STYLES)('%s: plain Background where the glow has faded, Glow at its peak opacity at its start', (style) => {
     const [W, H] = [1179, 2556]
     const g: Gradient = { style, base: '#000000', glow: '#FFFFFF' }
     // Strongest point of each style: the ellipse center, or the band's starting edge.
-    const peak = { top: [0.2 * W, -0.08 * H], corner: [0.85 * W, 1.08 * H], diagonal: [0, 0], bottom: [W / 2, H] }[style]
+    const geo = GRADIENT_GEOMETRY[style]
+    const peak = geo.kind === 'ellipse' ? [geo.centerX * W, geo.centerY * H] : { diagonal: [0, 0], bottom: [W / 2, H] }[style as 'diagonal' | 'bottom']
     const faded = { top: [W / 2, H], corner: [W / 2, 0], diagonal: [W, H], bottom: [W / 2, 0] }[style]
     expect(gradientAt(g, faded[0], faded[1], W, H)).toEqual([0, 0, 0])
-    if (style === 'top' || style === 'corner') expect(gradientAt(g, peak[0], peak[1], W, H)[0]).toBeCloseTo(GLOW_STOPS[0][1] * 255, 5)
-    else expect(gradientAt(g, peak[0], peak[1], W, H)[0]).toBeGreaterThan(0.2 * 255)
+    expect(gradientAt(g, peak[0], peak[1], W, H)[0]).toBeCloseTo(geo.peak * 255, 1)
   })
 
   it('the default gradient keeps the content area dark: white reaches 7:1 everywhere there', () => {

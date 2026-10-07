@@ -1,5 +1,5 @@
-import { useState, type ReactNode } from 'react'
-import { cardClass, focusRing, stepTitle, textAction } from '../styles'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { buttonDanger, buttonSecondary, cardClass, focusRing, stepTitle, textAction } from '../styles'
 
 export type SummaryRow = { label: string; step: 1 | 2 | 3 }
 
@@ -15,9 +15,17 @@ type Props = {
   onDelete: () => void
 }
 
-/** Step 4 (mockup screen 5): preview with overlay toggle, three EDIT rows, privacy line. */
+/**
+ * Step 4: preview with overlay toggle, three EDIT rows, the privacy line and "Delete my data" (with a confirmation).
+ * The privacy line is true: nothing in the app sends what people enter anywhere (checked in source and build).
+ */
 export function StepReview({ preview, overlay, onOverlayChange, rows, onEdit, notice, error, storageNote, onDelete }: Props) {
   const [confirming, setConfirming] = useState(false)
+  const keepRef = useRef<HTMLButtonElement>(null)
+  // The confirmation opens with focus on "Keep", the safe choice.
+  useEffect(() => {
+    if (confirming) keepRef.current?.focus()
+  }, [confirming])
 
   return (
     <div className="flex flex-col gap-3 pb-6">
@@ -58,22 +66,29 @@ export function StepReview({ preview, overlay, onOverlayChange, rows, onEdit, no
       </ul>
       {error}
 
+      <p className="pt-1 text-center text-[13px] leading-[1.5] text-muted">Everything you enter stays in this browser only. We do not send it to anyone.</p>
       {!confirming ? (
-        <p className="text-center text-[12px] leading-[1.5] text-muted">
-          Your data stays on this device.{' '}
-          <button type="button" className={`inline-flex min-h-11 items-center rounded-sm underline underline-offset-2 hover:text-ink ${focusRing}`} onClick={() => setConfirming(true)}>
-            Delete my data
-          </button>
-        </p>
+        <button
+          type="button"
+          className={`mx-auto -mt-1 inline-flex min-h-11 min-w-11 items-center rounded-sm px-3 text-[15px] font-semibold text-danger underline underline-offset-4 hover:no-underline ${focusRing}`}
+          onClick={() => setConfirming(true)}
+        >
+          Delete my data
+        </button>
       ) : (
-        <div role="group" aria-label="Delete my data" className={`${cardClass} flex flex-col items-center gap-1 p-3 text-center`}>
-          <p className="text-[14px] font-bold">Delete everything saved on this device?</p>
-          <div className="flex gap-4">
-            <button type="button" className={`${textAction} text-danger`} onClick={onDelete}>
-              Yes, delete
+        <div role="alertdialog" aria-labelledby="delete-title" aria-describedby="delete-text" className={`${cardClass} flex flex-col gap-2 p-4`}>
+          <h2 id="delete-title" className="text-[18px] leading-[1.2] font-bold uppercase">
+            Delete your data?
+          </h2>
+          <p id="delete-text" className="text-[14px] leading-[1.45] text-ink">
+            This removes your name, title, company, LinkedIn link and background from this browser. Wallpapers you already saved stay on your phone.
+          </p>
+          <div className="mt-1 flex gap-2.5">
+            <button type="button" className={`${buttonDanger} flex-1`} onClick={onDelete}>
+              Delete
             </button>
-            <button type="button" className={textAction} onClick={() => setConfirming(false)}>
-              Cancel
+            <button ref={keepRef} type="button" className={`${buttonSecondary} flex-1`} onClick={() => setConfirming(false)}>
+              Keep
             </button>
           </div>
         </div>

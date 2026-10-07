@@ -46,9 +46,36 @@ const STEPS: Record<Tab, { title: string; items: ReactNode[]; tips: string[] }> 
   },
 }
 
-/** After saving: how to set it as the lock screen, for iPhone and Android. */
+/** The numbered steps (and tips) for one phone type. */
+function StepList({ tab }: { tab: Tab }) {
+  return (
+    <>
+      <ol className="flex flex-col gap-4 rounded-card border border-line bg-surface px-4 py-5">
+        {STEPS[tab].items.map((item, i) => (
+          <li key={i} className="flex items-start gap-3">
+            <span aria-hidden="true" className="grid size-7 shrink-0 place-items-center rounded-full bg-accent text-[13px] font-bold text-on-accent">
+              {i + 1}
+            </span>
+            <span className="pt-0.5 text-[15px] leading-[1.45] font-light text-ink [&_b]:font-bold">{item}</span>
+          </li>
+        ))}
+      </ol>
+      {STEPS[tab].tips.map((tip) => (
+        <p key={tip} className="text-[12px] leading-[1.5] text-muted">
+          {tip}
+        </p>
+      ))}
+    </>
+  )
+}
+
+/**
+ * After saving: how to set it as the lock screen. On an iPhone or iPad only the iPhone steps, on an Android phone only
+ * the Android steps (no tabs). Only on a computer or an unknown device both, with tabs and a note to send the image to
+ * the phone first.
+ */
 export function SaveTutorial({ platform }: Props) {
-  const [tab, setTab] = useState<Tab>(platform === 'android' ? 'android' : 'ios')
+  const [tab, setTab] = useState<Tab>('ios')
   const tabRefs = { ios: useRef<HTMLButtonElement>(null), android: useRef<HTMLButtonElement>(null) }
   const order: Tab[] = ['ios', 'android']
 
@@ -59,50 +86,45 @@ export function SaveTutorial({ platform }: Props) {
     tabRefs[next].current?.focus()
   }
 
+  const phone: Tab | null = platform === 'other' ? null : platform
+
   return (
     <div className="flex flex-col gap-3.5 pt-[max(8px,env(safe-area-inset-top))] pb-6">
       <p className="text-[12px] font-bold tracking-[0.1em] text-action uppercase">Saved</p>
       <h1 data-step-heading tabIndex={-1} className={stepTitle}>
         Set it as your lock screen
       </h1>
-      {platform === 'other' && <p className="text-[15px] leading-[1.5] font-light text-muted">Send the image to your phone first, for example by AirDrop or email.</p>}
 
-      <div role="tablist" aria-label="Phone type" className="flex gap-1 rounded-btn border border-track bg-surface p-1" onKeyDown={onKey}>
-        {order.map((t) => (
-          <button
-            key={t}
-            ref={tabRefs[t]}
-            id={`tab-${t}`}
-            role="tab"
-            type="button"
-            aria-selected={tab === t}
-            aria-controls={`panel-${t}`}
-            tabIndex={tab === t ? 0 : -1}
-            onClick={() => setTab(t)}
-            className={`h-11 grow rounded-sm text-[14px] font-bold uppercase ${tab === t ? 'bg-accent text-on-accent' : 'text-muted'} ${focusRing}`}
-          >
-            {STEPS[t].title}
-          </button>
-        ))}
-      </div>
-
-      <div id={`panel-${tab}`} role="tabpanel" aria-labelledby={`tab-${tab}`} className="flex flex-col gap-3">
-        <ol className="flex flex-col gap-4 rounded-card border border-track bg-surface px-4 py-5">
-          {STEPS[tab].items.map((item, i) => (
-            <li key={i} className="flex items-start gap-3">
-              <span aria-hidden="true" className="grid size-7 shrink-0 place-items-center rounded-full bg-accent text-[13px] font-bold text-on-accent">
-                {i + 1}
-              </span>
-              <span className="pt-0.5 text-[15px] leading-[1.45] font-light text-ink [&_b]:font-bold">{item}</span>
-            </li>
-          ))}
-        </ol>
-        {STEPS[tab].tips.map((tip) => (
-          <p key={tip} className="text-[12px] leading-[1.5] text-muted">
-            {tip}
-          </p>
-        ))}
-      </div>
+      {phone ? (
+        <div className="flex flex-col gap-3">
+          <StepList tab={phone} />
+        </div>
+      ) : (
+        <>
+          <p className="text-[15px] leading-[1.5] font-light text-muted">Send the image to your phone first, for example by AirDrop or email.</p>
+          <div role="tablist" aria-label="Phone type" className="flex gap-1 rounded-btn border border-line bg-surface p-1" onKeyDown={onKey}>
+            {order.map((t) => (
+              <button
+                key={t}
+                ref={tabRefs[t]}
+                id={`tab-${t}`}
+                role="tab"
+                type="button"
+                aria-selected={tab === t}
+                aria-controls={`panel-${t}`}
+                tabIndex={tab === t ? 0 : -1}
+                onClick={() => setTab(t)}
+                className={`h-11 grow rounded-sm text-[14px] font-bold uppercase ${tab === t ? 'bg-accent text-on-accent' : 'text-muted'} ${focusRing}`}
+              >
+                {STEPS[t].title}
+              </button>
+            ))}
+          </div>
+          <div id={`panel-${tab}`} role="tabpanel" aria-labelledby={`tab-${tab}`} className="flex flex-col gap-3">
+            <StepList tab={tab} />
+          </div>
+        </>
+      )}
     </div>
   )
 }

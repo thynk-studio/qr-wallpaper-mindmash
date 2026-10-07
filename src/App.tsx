@@ -76,6 +76,10 @@ export default function App() {
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState<string | null>(null)
   const [storageNote, setStorageNote] = useState<string | null>(null)
+  // Step 1: counts taps on Next (or Done) without a valid link; each one shows the inline error and focuses the field.
+  const [linkAttempt, setLinkAttempt] = useState(0)
+  // Shown once on Welcome after "Delete my data".
+  const [deletedNotice, setDeletedNotice] = useState(false)
   const scrollRef = useRef<HTMLElement>(null)
 
   const { view, direction, go, back } = useStepHistory(data)
@@ -201,9 +205,17 @@ export default function App() {
 
   let screen
   if (step === 0) {
-    screen = <Welcome onStart={() => go({ step: 1 })} />
+    screen = (
+      <Welcome
+        notice={deletedNotice ? 'Your data was deleted from this browser.' : null}
+        onStart={() => {
+          setDeletedNotice(false)
+          go({ step: 1 })
+        }}
+      />
+    )
   } else if (step === 1) {
-    screen = <StepLink url={data.url} onUrlChange={(url) => update({ url })} />
+    screen = <StepLink url={data.url} onUrlChange={(url) => update({ url })} attempt={linkAttempt} />
   } else if (step === 2) {
     screen = (
       <StepAbout
@@ -264,18 +276,20 @@ export default function App() {
         storageNote={storageNote}
         onDelete={() => {
           resetData()
+          setDeletedNotice(true)
           go({ step: 0 })
         }}
       />
     )
   }
 
-  // Bottom bar
+  // Bottom bar. Next and Done are never disabled: without a valid link, Step 1 shows why instead of moving on.
   const canContinue = step === 0 || stepComplete(step as Step, data)
+  const orExplain = (proceed: () => void) => () => (canContinue ? proceed() : setLinkAttempt((n) => n + 1))
   let bar
   if (view.editing) {
     bar = (
-      <button type="button" className={`${buttonPrimary} flex-1`} disabled={!canContinue} onClick={back}>
+      <button type="button" className={`${buttonPrimary} flex-1`} onClick={orExplain(back)}>
         Done
       </button>
     )
@@ -283,6 +297,13 @@ export default function App() {
     bar = (
       <button type="button" className={`${buttonSecondary} flex-1`} onClick={() => go({ step: 1 })}>
         Make another
+      </button>
+    )
+  } else if (step === 1) {
+    // The first step has no Back: Next alone, full width.
+    bar = (
+      <button type="button" className={`${buttonPrimary} flex-1`} onClick={orExplain(() => go({ step: 2 }))}>
+        Next
       </button>
     )
   } else {
@@ -296,7 +317,7 @@ export default function App() {
             {saving ? 'Preparing…' : 'Save'}
           </button>
         ) : (
-          <button type="button" className={`${buttonPrimary} flex-1`} disabled={!canContinue} onClick={() => go({ step: (step + 1) as Step })}>
+          <button type="button" className={`${buttonPrimary} flex-1`} onClick={orExplain(() => go({ step: (step + 1) as Step }))}>
             Next
           </button>
         )}

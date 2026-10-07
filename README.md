@@ -11,10 +11,10 @@ Mindmash members turn their LinkedIn QR code into a lock screen wallpaper in fou
 ## Flow
 
 0. **Welcome**: on the brand gradient. Mindmash logo, "CONNECT MORE. SEARCH LESS.", "YOUR LINKEDIN. / RIGHT ON YOUR / LOCK SCREEN.", GET YOUR WALLPAPER, "Made with ♥ by THYNK Studio". Returning visitors with a valid link go straight to the Save screen.
-1. **Your LinkedIn**: profile name after a fixed `linkedin.com/in/` (a pasted full link is reduced to the name, tracking removed), or a QR screenshot (decoded on the device, LinkedIn links only). Test link.
-2. **About you**: a "Show QR code only" switch (hides name, title and company on the wallpaper; the fields keep their text), then name, title and company, all optional, live preview below the fields.
-3. **Your background** (ported from the ConnAct edition): Black, Indigo, Off-white, Gradient (default) or Custom, and one card with SOLID | GRADIENT. The gradient has four styles (Top, Corner, Diagonal, Bottom) and two colors, Background and Glow; default Top, navy, indigo. The QR code sits directly on the wallpaper in black or white, whichever reads better, with the Mindmash mark in its center (error correction H; left out only for very long links). "LET'S CONNECT!" is always shown below it. If a custom background makes the QR code hard to scan, a hint appears; below 3:1 Save is blocked.
-4. **Save**: preview with lock screen overlay and safe-zone guides, EDIT rows, Save. Then setup steps for iPhone and Android.
+1. **Your LinkedIn**: profile name after a fixed `linkedin.com/in/` (a pasted full link is reduced to the name, tracking removed), or a QR screenshot (decoded on the device, never uploaded; LinkedIn links only). Test link. Next only (no Back); without a valid link it explains what's missing instead of moving on.
+2. **About you**: a "Show QR code only" switch (hides the fields and the text on the wallpaper; the fields keep their text), then name, title and company, all optional, live preview below the fields.
+3. **Choose your background** (ported from the ConnAct edition, with stronger glows): Black, Indigo, Off-white, Gradient (default) or Custom, and one card with SOLID | GRADIENT. The gradient has four styles (Top, Corner, Diagonal, Bottom) and two colors, Background and Glow; default Top, navy, indigo. The QR code sits directly on the wallpaper in black or white, whichever reads better, with the Mindmash mark in its center (error correction H; left out only for very long links). "LET'S CONNECT!" is always shown below it. If a custom background makes the QR code hard to scan, a hint appears; below 3:1 Save is blocked.
+4. **Save**: preview with lock screen overlay and safe-zone guides, EDIT rows, the privacy line and "Delete my data" (with a confirmation), Save. Then setup steps for the detected phone (both, with tabs, only on a computer).
 
 Steps 1–4 use a light, off-white interface; the Welcome screen is dark.
 

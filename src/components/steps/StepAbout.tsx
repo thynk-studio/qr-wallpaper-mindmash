@@ -67,8 +67,8 @@ function LimitedField({ id, label, value, max, placeholder, autoComplete, onChan
 
 /**
  * Step 2: "Show QR code only" right under the title, then name, title and company, all optional (left empty, the
- * wallpaper is just the QR code and its label), each with a character limit. With "Show QR code only" on, the
- * wallpaper leaves the text out but the fields stay editable and keep it. Below them a live preview of the content,
+ * wallpaper is just the QR code and its label), each with a character limit. With "Show QR code only" on, the fields
+ * are hidden (they keep their text) and the wallpaper leaves the text out; only the switch and a larger preview remain. Below them a live preview of the content,
  * as large as fits: like the Step 3 preview, it takes the height left in the scroll area once everything else is placed,
  * so the whole card (with "LET'S CONNECT!") stays visible above the bottom bar, down to PREVIEW_MIN_HEIGHT.
  */
@@ -116,11 +116,16 @@ export function StepAbout({ name, title, company, qrOnly, onChange, preview }: P
         </button>
       </div>
       <p id="qr-only-help" className="sr-only">
-        Leaves your name, title and company off the wallpaper. Your text stays in the fields.
+        Leaves your name, title and company off the wallpaper and hides their fields. Your text is kept for when you switch it off.
       </p>
-      <LimitedField id="f-name" label="Name" value={name} max={NAME_MAX} placeholder="Your name" autoComplete="name" onChange={(name) => onChange({ name })} />
-      <LimitedField id="f-title" label="Title" value={title} max={TITLE_MAX} placeholder="Your title" autoComplete="organization-title" onChange={(title) => onChange({ title })} />
-      <LimitedField id="f-company" label="Company" value={company} max={COMPANY_MAX} placeholder="Your company" autoComplete="organization" onChange={(company) => onChange({ company })} />
+      {/* "Show QR code only" hides the fields (they keep their text) and gives the preview their room. */}
+      {!qrOnly && (
+        <>
+          <LimitedField id="f-name" label="Name" value={name} max={NAME_MAX} placeholder="Your name" autoComplete="name" onChange={(name) => onChange({ name })} />
+          <LimitedField id="f-title" label="Title" value={title} max={TITLE_MAX} placeholder="Your title" autoComplete="organization-title" onChange={(title) => onChange({ title })} />
+          <LimitedField id="f-company" label="Company" value={company} max={COMPANY_MAX} placeholder="Your company" autoComplete="organization" onChange={(company) => onChange({ company })} />
+        </>
+      )}
       <div ref={previewRef} className="pt-1">
         {preview(previewH === undefined ? undefined : previewH - 4)}
       </div>
