@@ -1,0 +1,254 @@
+/**
+ * Mindmash edition: every color, radius and font name lives here.
+ * Source: design/DESIGN.md (brand sheet of 3 Oct 2026, checked against mindmash.club). Steps 1–4 use the
+ * light off-white UI ("App UI theme"); the Welcome screen stays dark on the brand gradient.
+ *
+ * Values marked "adjusted" failed WCAG AA as given in DESIGN.md; the original is noted next to them.
+ */
+
+/* ---------- Brand ---------- */
+
+export const BRAND = {
+  navy: '#0E1A27',
+  indigo: '#5363EE',
+  blue: '#3545D6',
+  lime: '#C2F84B',
+  black: '#000000',
+  white: '#FFFFFF',
+} as const
+
+/* ---------- App interface (steps 1–4: light) ---------- */
+
+export const UI = {
+  /** Never pure white. */
+  page: '#F5F4EF',
+  surface: '#ECEBE5',
+  input: '#FBFAF6',
+  /** Dividers, card borders (decorative). */
+  border: '#D9D7CE',
+  /**
+   * Input outlines: adjusted from #8A97A6 (2.7:1 on the page, 2.85:1 on the input) to #7E8B9A, the same
+   * blue-grey a little darker, so it reaches 3:1 on both (WCAG 1.4.11).
+   */
+  fieldBorder: '#7E8B9A',
+  /** Color chip border, switch off state (decorative: the chips are labelled). */
+  chipBorder: '#BDBBB0',
+  track: '#D9D7CE',
+  text: BRAND.navy,
+  muted: '#5B6B7D',
+  /** Placeholders, the "OR" divider and the fixed link prefix. */
+  subtle: '#5B6B7D',
+  /** Primary button fill. Never used as text on the light UI (1.3:1). */
+  accent: BRAND.lime,
+  onAccent: BRAND.black,
+  /** Text actions (Edit, Test link), progress fill, switch on, focus outline. */
+  action: BRAND.blue,
+  error: '#C62828',
+  focus: BRAND.blue,
+  /** Selected color chip ring. */
+  selected: BRAND.navy,
+  /** Solid | Gradient switch: track (the page color inside the card) and the selected segment's fill. */
+  segmentTrack: '#F5F4EF',
+  segmentFill: '#FBFAF6',
+  backdrop: 'rgba(0, 0, 0, 0.6)',
+} as const
+
+/** Welcome screen (DESIGN.md §2 and §6): dark, on the default wallpaper gradient. */
+export const WELCOME = {
+  base: BRAND.navy,
+  text: BRAND.white,
+  /** neutral/muted, 8.5:1 on navy. */
+  muted: '#A9B6C7',
+  accent: BRAND.lime,
+  focus: BRAND.lime,
+} as const
+
+/**
+ * The Welcome screen's own background (DESIGN.md §6), independent of the wallpaper gradient: navy, a soft indigo glow at
+ * the top left and a soft lime glow at the right edge (the approved look).
+ */
+export const WELCOME_BACKGROUND = [
+  `radial-gradient(130% 75% at -5% -5%, ${[[1, 0], [0.55, 25], [0.2, 50], [0, 78]].map(([a, p]) => `${rgba(BRAND.indigo, a)} ${p}%`).join(', ')})`,
+  `radial-gradient(100% 65% at 115% 62%, ${[[0.6, 0], [0.34, 28], [0.12, 55], [0, 80]].map(([a, p]) => `${rgba(BRAND.lime, a)} ${p}%`).join(', ')})`,
+  BRAND.navy,
+].join(', ')
+
+function rgba(hex: string, alpha: number): string {
+  return `rgba(${[1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(', ')}, ${alpha})`
+}
+
+/* ---------- Shape ---------- */
+
+export const RADIUS = {
+  small: '6px',
+  button: '12px',
+  card: '16px',
+  pill: '999px',
+  /**
+   * Leaf-shaped buttons (DESIGN.md §5, from mindmash.club): rounded top left, pill-round right side, almost square
+   * bottom left. Not 999px on the right: the browser would then shrink every corner and the top left would turn square.
+   * 26px is half the 52px button height.
+   */
+  leaf: '20px 26px 26px 4px',
+  /** The same shape for the 44px small button (22px = half its height). */
+  leafSmall: '18px 22px 22px 4px',
+} as const
+
+/* ---------- Fonts ---------- */
+
+/** One family for everything: Manrope (bundled variable font, weights 200–800). */
+export const FONT_FAMILY = '"Manrope Variable", "Manrope", Verdana, sans-serif'
+/** Lock screen overlay in the preview only (the iPhone's own clock font). */
+export const SYSTEM_FONT = '-apple-system, system-ui, sans-serif'
+
+/* ---------- Wallpaper ---------- */
+
+export const WALLPAPER = {
+  /** Name, title, company and QR modules: white or black, whichever has the higher worst-case contrast. */
+  textLight: BRAND.white,
+  textDark: BRAND.black,
+  /** "LET'S CONNECT!" where lime reaches 4.5:1, otherwise the text color. */
+  label: BRAND.lime,
+} as const
+
+/** A color at reduced opacity, as a CSS color. */
+export function withAlpha(hex: string, alpha: number): string {
+  return `rgba(${[1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(', ')}, ${alpha})`
+}
+
+/** Wallpaper Off-white: the app's page color, as a light preset. */
+export const OFF_WHITE = UI.page
+
+/**
+ * The chip row on step 3 (plus Custom), in this order. Solid values are stored as "#RRGGBB"; "gradient" stands for the
+ * current gradient (style, Background and Glow). Lime and white are custom colors only.
+ */
+export const WALLPAPER_PRESETS = [
+  { name: 'Black', value: BRAND.black },
+  { name: 'Indigo', value: BRAND.indigo },
+  { name: 'Off-white', value: OFF_WHITE },
+  { name: 'Gradient', value: 'gradient' },
+] as const
+
+/* ---------- Gradient (ported from the ConnAct edition: same styles, geometry and stops) ---------- */
+
+/** Gradient styles, in the order shown on step 3. */
+export const GRADIENT_STYLES = ['top', 'corner', 'diagonal', 'bottom'] as const
+export type GradientStyle = (typeof GRADIENT_STYLES)[number]
+export const GRADIENT_STYLE_NAMES: Record<GradientStyle, string> = { top: 'Top', corner: 'Corner', diagonal: 'Diagonal', bottom: 'Bottom' }
+
+/** ConnAct's Glow stops ([position along the fade, Glow opacity]), peak 0.28. Positions are kept as they are. */
+const CONNACT_GLOW_STOPS = [
+  [0, 0.28],
+  [0.22, 0.17],
+  [0.45, 0.08],
+  [0.7, 0.03],
+  [1, 0],
+] as const
+
+/**
+ * Glow opacity at its strongest point. Deliberately stronger than ConnAct's 0.28 (DESIGN.md §7): indigo on navy is too
+ * faint there. Every stop's opacity is scaled by the same factor, so the fade keeps its shape.
+ */
+export const GLOW_PEAK = 0.6
+
+/**
+ * Every gradient: a solid Background color plus one Glow in the Glow color that fades to fully transparent,
+ * with these five stops ([position along the fade, Glow opacity]).
+ */
+export const GLOW_STOPS: readonly (readonly [number, number])[] = CONNACT_GLOW_STOPS.map(([p, a]) => [p, (a * GLOW_PEAK) / CONNACT_GLOW_STOPS[0][1]] as const)
+
+/**
+ * Style geometry, as fractions of the wallpaper. Each keeps at least 70 % of the wallpaper at the plain
+ * Background color or nearly so (Glow opacity under 0.05):
+ * - top / corner ("ellipse"): an elliptical glow, radius 130 % of the width × 45 % of the height, centered
+ *   above the top-left (86 % near Background) or below the bottom-right (87 %)
+ * - diagonal / bottom ("band"): a straight fade in a CSS direction (160°: from the top left toward the bottom
+ *   right; 0°: from the bottom edge upward). `reach`: how far the fade goes, as a share of the full
+ *   distance: 52 % along the diagonal (71 % near Background) and 48 % of the height (71 %).
+ */
+export const GRADIENT_GEOMETRY = {
+  top: { kind: 'ellipse', radiusX: 1.3, radiusY: 0.45, centerX: 0.2, centerY: -0.08 },
+  corner: { kind: 'ellipse', radiusX: 1.3, radiusY: 0.45, centerX: 0.85, centerY: 1.08 },
+  diagonal: { kind: 'band', direction: 160, reach: 0.52 },
+  bottom: { kind: 'band', direction: 0, reach: 0.48 },
+} as const
+
+/** The preselected wallpaper (DESIGN.md §7): style Top, navy Background, indigo Glow. */
+export const GRADIENT_DEFAULT = { style: 'top', base: BRAND.navy, glow: BRAND.indigo } as const
+
+/**
+ * The gradient swatch and the Style thumbnails (48 / 44 px) use the same shape with a slightly stronger Glow (peak 0.65)
+ * so it reads at that size; close to the wallpaper's own peak, so they look like the wallpaper.
+ */
+export const SWATCH_GLOW_PEAK = 0.65
+
+/* ---------- Preview (phone mockup on steps 2–4) ---------- */
+
+export const PREVIEW = {
+  ring: UI.chipBorder,
+  /** Dashed safe-zone lines: lime at 70 % on dark wallpapers, black at 45 % on light ones (DESIGN.md §7). */
+  guideOnDark: 'rgba(194, 248, 75, 0.7)',
+  guideOnLight: 'rgba(0, 0, 0, 0.45)',
+  buttonOnDark: 'rgba(40, 40, 40, 0.55)',
+  buttonEdgeOnDark: 'rgba(255, 255, 255, 0.18)',
+  buttonOnLight: 'rgba(0, 0, 0, 0.12)',
+  buttonEdgeOnLight: 'rgba(0, 0, 0, 0.15)',
+} as const
+
+/* ---------- Contrast checks (run by npm test) ---------- */
+
+export type ContrastCheck = { name: string; fg: string; bg: string; min: number }
+
+export const UI_CONTRAST_CHECKS: ContrastCheck[] = [
+  { name: 'Text on page', fg: UI.text, bg: UI.page, min: 4.5 },
+  { name: 'Text on surface card', fg: UI.text, bg: UI.surface, min: 4.5 },
+  { name: 'Input text', fg: UI.text, bg: UI.input, min: 4.5 },
+  { name: 'Muted text on page', fg: UI.muted, bg: UI.page, min: 4.5 },
+  { name: 'Muted text on surface card', fg: UI.muted, bg: UI.surface, min: 4.5 },
+  { name: 'Prefix and placeholder on input', fg: UI.subtle, bg: UI.input, min: 4.5 },
+  { name: 'Text actions on page (Edit)', fg: UI.action, bg: UI.page, min: 4.5 },
+  { name: 'Text actions on surface card (Test link, Edit)', fg: UI.action, bg: UI.surface, min: 4.5 },
+  { name: 'Button text on lime', fg: UI.onAccent, bg: UI.accent, min: 4.5 },
+  { name: 'Error text on page', fg: UI.error, bg: UI.page, min: 4.5 },
+  { name: 'Input outline on page', fg: UI.fieldBorder, bg: UI.page, min: 3 },
+  { name: 'Input outline on input fill', fg: UI.fieldBorder, bg: UI.input, min: 3 },
+  { name: 'Focus ring on page', fg: UI.focus, bg: UI.page, min: 3 },
+  { name: 'Focus ring on input', fg: UI.focus, bg: UI.input, min: 3 },
+  { name: 'Selected chip ring on page', fg: UI.selected, bg: UI.page, min: 3 },
+  { name: 'Primary button border on page', fg: BRAND.black, bg: UI.page, min: 3 },
+  { name: 'Progress fill on track', fg: UI.action, bg: UI.track, min: 3 },
+  { name: 'Selected segment text (Solid | Gradient)', fg: UI.text, bg: UI.segmentFill, min: 4.5 },
+  { name: 'Unselected segment text', fg: UI.muted, bg: UI.segmentTrack, min: 4.5 },
+  { name: 'Welcome: text on navy', fg: WELCOME.text, bg: WELCOME.base, min: 4.5 },
+  { name: 'Welcome: muted text on navy', fg: WELCOME.muted, bg: WELCOME.base, min: 4.5 },
+  { name: 'Welcome: lime on navy', fg: WELCOME.accent, bg: WELCOME.base, min: 4.5 },
+]
+
+export const WALLPAPER_CONTRAST_CHECKS: ContrastCheck[] = [
+  { name: 'White text and QR on black', fg: WALLPAPER.textLight, bg: BRAND.black, min: 4.5 },
+  { name: 'Lime label on black', fg: WALLPAPER.label, bg: BRAND.black, min: 4.5 },
+  { name: 'White text, QR and label on indigo', fg: WALLPAPER.textLight, bg: BRAND.indigo, min: 4.5 },
+  { name: 'Black text, QR and label on Off-white', fg: WALLPAPER.textDark, bg: OFF_WHITE, min: 4.5 },
+  { name: 'White text and QR on the gradient Background (navy)', fg: WALLPAPER.textLight, bg: GRADIENT_DEFAULT.base, min: 4.5 },
+  { name: 'Lime label on the gradient Background (navy)', fg: WALLPAPER.label, bg: GRADIENT_DEFAULT.base, min: 4.5 },
+]
+
+/* ---------- CSS variables ---------- */
+
+const kebab = (s: string) => s.replace(/[A-Z]/g, (m) => `-${m.toLowerCase()}`)
+
+/** Writes the tokens as CSS variables (--ui-page, --ui-radius-leaf, --welcome-muted, --ui-font, …). */
+export function applyTokens(doc: Document = document): void {
+  const decls = [
+    ...Object.entries(UI).map(([k, v]) => `--ui-${kebab(k)}: ${v};`),
+    ...Object.entries(WELCOME).map(([k, v]) => `--welcome-${kebab(k)}: ${v};`),
+    ...Object.entries(RADIUS).map(([k, v]) => `--ui-radius-${kebab(k)}: ${v};`),
+    `--ui-font: ${FONT_FAMILY};`,
+  ].join(' ')
+  const style = doc.createElement('style')
+  style.id = 'app-tokens'
+  style.textContent = `:root { color-scheme: light; ${decls} }`
+  doc.getElementById('app-tokens')?.remove()
+  doc.head.appendChild(style)
+}

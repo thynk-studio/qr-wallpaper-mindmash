@@ -1,0 +1,53 @@
+import { normalizeLinkedIn } from './linkedin'
+
+/** 0 = Welcome, 1 = Link, 2 = About you, 3 = Background, 4 = Review and save. */
+export type Step = 0 | 1 | 2 | 3 | 4
+export const LAST_STEP = 4
+
+/** One history entry per screen. `editing`: came from Review via "Edit". `done`: shown after saving. */
+export type View = { step: Step; editing?: boolean; done?: boolean; idx?: number }
+
+export type FlowData = {
+  url: string
+  name: string
+  title: string
+  company: string
+  bg: string
+}
+
+/** What the QR code encodes: the clean profile link https://www.linkedin.com/in/<name>. */
+export function qrContent(d: Pick<FlowData, 'url'>): string | null {
+  const r = normalizeLinkedIn(d.url)
+  return r.ok ? r.url : null
+}
+
+/** Only the link is required; name, title and company are optional (a QR-only wallpaper is fine). */
+export const stepComplete = (step: Step, d: FlowData): boolean => (step === 1 ? qrContent(d) !== null : true)
+
+/** A valid link is all a wallpaper needs: a returning visitor with one goes straight to the Save screen. */
+export const isComplete = (d: FlowData): boolean => stepComplete(1, d)
+
+/** A requested step, moved back to the first incomplete one if earlier steps are missing. */
+export function resolveStep(requested: Step, d: FlowData): Step {
+  for (const s of [1, 2] as const) if (requested > s && !stepComplete(s, d)) return s
+  return requested
+}
+
+export const hashFor = (v: View) => (v.step === 0 ? '#' : v.done ? '#done' : `#step-${v.step}`)
+
+/** Reads a view from a URL hash (used on first load and when history.state is missing). */
+export function parseHash(hash: string): View {
+  if (hash === '#done') return { step: LAST_STEP, done: true }
+  const m = hash.match(/^#step-([1-4])$/)
+  return { step: m ? (Number(m[1]) as Step) : 0 }
+}
+
+export function isView(v: unknown): v is View {
+  return !!v && typeof v === 'object' && typeof (v as View).step === 'number' && (v as View).step >= 0 && (v as View).step <= LAST_STEP
+}
+
+/** A view that is allowed with the current data (can't open Review without a link, etc.). */
+export function resolveView(v: View, d: FlowData): View {
+  const step = resolveStep(v.step, d)
+  return step === v.step ? v : { step, idx: v.idx }
+}

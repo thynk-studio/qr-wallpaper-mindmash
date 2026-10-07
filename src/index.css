@@ -1,0 +1,116 @@
+@import "tailwindcss";
+
+/* All values come from src/config/tokens.ts (written as --ui-* variables at startup). */
+@theme inline {
+  --color-page: var(--ui-page);
+  --color-surface: var(--ui-surface);
+  --color-input: var(--ui-input);
+  --color-line: var(--ui-border);
+  --color-chip-line: var(--ui-chip-border);
+  --color-field-line: var(--ui-field-border);
+  --color-track: var(--ui-track);
+  --color-ink: var(--ui-text);
+  --color-muted: var(--ui-muted);
+  --color-subtle: var(--ui-subtle);
+  --color-accent: var(--ui-accent);
+  --color-on-accent: var(--ui-on-accent);
+  --color-action: var(--ui-action);
+  --color-selected: var(--ui-selected);
+  --color-segment-track: var(--ui-segment-track);
+  --color-segment-fill: var(--ui-segment-fill);
+  --color-danger: var(--ui-error);
+  --color-focus: var(--ui-focus);
+  --color-welcome-ink: var(--welcome-text);
+  --color-welcome-muted: var(--welcome-muted);
+  --color-welcome-accent: var(--welcome-accent);
+  --radius-sm: var(--ui-radius-small);
+  --radius-btn: var(--ui-radius-button);
+  --radius-card: var(--ui-radius-card);
+  --radius-pill: var(--ui-radius-pill);
+  --radius-leaf: var(--ui-radius-leaf);
+  --radius-leaf-sm: var(--ui-radius-leaf-small);
+  --font-sans: var(--ui-font);
+}
+
+:root {
+  -webkit-text-size-adjust: 100%;
+}
+
+html, body {
+  height: 100%;
+  line-height: normal;
+}
+
+body {
+  /* The app shell is fixed and scrolls inside; the page itself never scrolls. */
+  overflow: hidden;
+  background: var(--ui-page);
+  color: var(--ui-text);
+  font-family: var(--font-sans);
+  font-weight: 500;
+  -webkit-font-smoothing: antialiased;
+  min-width: 320px;
+}
+
+/* The Welcome screen is dark: its focus outlines are lime instead of blue. */
+.welcome {
+  --ui-focus: var(--welcome-focus);
+}
+
+/* ---------- Custom color card (react-colorful; doubled class beats the library's injected styles) ---------- */
+.color-picker.color-picker {
+  width: 100%;
+  height: auto;
+  gap: 10px;
+}
+.color-picker .react-colorful__saturation.react-colorful__saturation {
+  flex-grow: 0;
+  height: 88px;
+  border: 0;
+  border-radius: var(--ui-radius-button);
+  box-shadow: none;
+}
+.color-picker .react-colorful__hue.react-colorful__hue {
+  height: 14px;
+  border-radius: 7px;
+}
+.color-picker .react-colorful__saturation-pointer.react-colorful__saturation-pointer {
+  width: 22px;
+  height: 22px;
+  background: transparent;
+  border: 2px solid #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+}
+.color-picker .react-colorful__hue-pointer.react-colorful__hue-pointer {
+  width: 24px;
+  height: 24px;
+  background: #fff;
+  border: 0;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+}
+.color-picker .react-colorful__pointer-fill {
+  display: none;
+}
+.color-picker .react-colorful__interactive:focus .react-colorful__pointer.react-colorful__pointer {
+  transform: translate(-50%, -50%);
+}
+.color-picker .react-colorful__interactive:focus-visible .react-colorful__pointer.react-colorful__pointer {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: 2px;
+}
+
+/* ---------- Step transitions: short slide, none with reduced motion ---------- */
+@keyframes step-in-forward {
+  from { transform: translateX(24px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+@keyframes step-in-back {
+  from { transform: translateX(-24px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+.step-forward { animation: step-in-forward 200ms ease-out; }
+.step-back { animation: step-in-back 200ms ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  .step-forward, .step-back { animation: none; }
+  * { transition: none !important; }
+}
