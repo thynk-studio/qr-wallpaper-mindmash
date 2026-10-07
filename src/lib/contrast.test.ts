@@ -124,28 +124,34 @@ describe('the gradient (DESIGN.md §7, ported from the ConnAct edition)', () => 
     for (const style of GRADIENT_STYLES) expect(swatchCss({ ...GRADIENT_DEFAULT, style })).toBe(gradientCss({ ...GRADIENT_DEFAULT, style }))
   })
 
-  // DESIGN.md §7: every style is about as visible as Bottom (its brightest point on screen 0.55–0.75; Bottom's is 0.6,
-  // Diagonal's 0.7 sits in the top-left corner, behind the clock), and none puts more glow behind the QR area
-  // (x 22–78 %, y 48–78 %) than Bottom does.
+  // DESIGN.md §7: every style puts about as much glow on screen as Bottom (mean within 10 %; brightest point 0.55–0.75,
+  // Diagonal's 0.7 sits in the top-left corner, behind the clock), and the QR area (x 22–78 %, y 48–78 %) stays readable:
+  // glow at most 0.25 there. Whether that is readable is decided by the scan tests and the contrast gate.
+  const QR_AREA_MAX_GLOW = 0.25
   const glowStats = (style: (typeof GRADIENT_STYLES)[number]) => {
     const [W, H] = [1179, 2556]
     const g: Gradient = { style, base: '#000000', glow: '#FFFFFF' }
     let brightest = 0
     let qr = 0
+    let sum = 0
+    let n = 0
     for (let y = 0; y < H; y += 12)
       for (let x = 0; x < W; x += 12) {
         const a = gradientAt(g, x + 0.5, y + 0.5, W, H)[0] / 255
         brightest = Math.max(brightest, a)
+        sum += a
+        n++
         if (x > 0.22 * W && x < 0.78 * W && y > 0.48 * H && y < 0.78 * H) qr = Math.max(qr, a)
       }
-    return { brightest, qr }
+    return { brightest, qr, mean: sum / n }
   }
-  it.each(GRADIENT_STYLES)('%s is about as bright as Bottom and keeps the QR area at most as glowing as Bottom', (style) => {
+  it.each(GRADIENT_STYLES)('%s is about as visible as Bottom and keeps the QR area readable', (style) => {
     const bottom = glowStats('bottom')
     const s = glowStats(style)
     expect(s.brightest).toBeGreaterThanOrEqual(0.55)
     expect(s.brightest).toBeLessThanOrEqual(0.75)
-    expect(s.qr).toBeLessThanOrEqual(bottom.qr + 0.005)
+    expect(s.mean).toBeGreaterThanOrEqual(bottom.mean * 0.9)
+    expect(s.qr).toBeLessThanOrEqual(QR_AREA_MAX_GLOW)
     expect(GRADIENT_GEOMETRY[style].peak).toBeLessThanOrEqual(1)
   })
 

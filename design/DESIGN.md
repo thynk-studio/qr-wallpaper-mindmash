@@ -198,14 +198,14 @@ Step 3 ("Choose your background") is ported from the ConnAct edition (same logic
   - SOLID: saturation/brightness square, hue slider, swatch and HEX field, all prefilled with the current color. Editing selects Custom (unless the result is a preset color).
   - GRADIENT: STYLE, four 44px thumbnails: **Top** (default), **Corner**, **Diagonal**, **Bottom**. COLORS: two pill fields, **Background** and **Glow** (color dot, label, hex); tapping one opens the color picker for it.
 - The gradient: a solid Background plus one Glow that fades to transparent with five stops at 0 / 22 / 45 / 70 / 100 % (ConnAct's positions). Each style scales ConnAct's opacities (0.28 → 0.17 → 0.08 → 0.03 → 0) to its own peak.
-  - **Deliberately different from ConnAct:** at ConnAct's 0.28, indigo on navy is too faint, and on the live site only Bottom read well. Every style is now about as visible as Bottom, and none puts more glow behind the QR code than Bottom does (at most opacity 0.17 in the QR area). Measured on a 1179 × 2556 wallpaper with white glow on black:
+  - **Deliberately different from ConnAct:** at ConnAct's 0.28, indigo on navy is too faint, and on the live site only Bottom read well. Every style now puts about as much glow on screen as Bottom, and the QR area stays readable (glow opacity at most 0.25 there; the QR scan tests, text colors and contrast gate decide). Measured on a 1179 × 2556 wallpaper with white glow on black:
     | Style | Geometry (fractions of the wallpaper) | Peak | Brightest on screen | Mean glow | Max in QR area |
     |---|---|---|---|---|---|
     | Top (default) | ellipse 150 % × 70 % at 20 % / −8 % (ConnAct: 130 % × 45 %) | 0.75 | 0.60 | 0.098 | 0.053 |
-    | Corner | ellipse 150 % × 55 % at 90 % / 110 % (ConnAct: 130 % × 45 % at 85 % / 108 %) | 0.9 | 0.59 | 0.066 | 0.168 |
+    | Corner | ellipse 170 % × 80 % at 85 % / 115 % (ConnAct: 130 % × 45 % at 85 % / 108 %) | 0.85 | 0.56 | 0.099 | 0.231 |
     | Diagonal | band 160°, reach 52 % (unchanged) | 0.7 | 0.70 (top-left corner, behind the clock) | 0.098 | 0.035 |
     | Bottom | band 0°, reach 48 % (unchanged) | 0.6 | 0.60 | 0.099 | 0.167 |
-    Corner stays a corner glow: as bright as Bottom, but over a smaller area, because a larger one would sit behind the QR code. The old 70 %-near-plain rule from ConnAct no longer holds for the stronger glows (54–63 % now).
+    Corner reaches Bottom's level with a larger, softer ellipse; its edge sits a little more behind the QR code than Bottom's (0.23 vs 0.17), and every scan, text color and contrast check still passes. The old 70 %-near-plain rule from ConnAct no longer holds for the stronger glows.
   - The Gradient chip and the Style thumbnails draw exactly the wallpaper's gradient (same shape and peak), so they match it.
   - Default: style Top, Background navy `#0E1A27`, Glow indigo `#5363EE`.
   - CSS reference (default): `radial-gradient(150% 70% at 20% -8%, rgba(83,99,238,0.75) 0%, rgba(83,99,238,0.4554) 22%, rgba(83,99,238,0.2143) 45%, rgba(83,99,238,0.0804) 70%, rgba(83,99,238,0) 100%), #0E1A27`. The canvas draws the same geometry and stops, dithered ±1 level so it shows no bands.

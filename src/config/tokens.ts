@@ -152,19 +152,20 @@ export const GLOW_STOPS = [
 
 /**
  * Style geometry, as fractions of the wallpaper, and each style's Glow peak. Ported from ConnAct, then made stronger
- * (DESIGN.md §7, deliberately different from ConnAct): every style is about as visible as Bottom, whose brightest point
- * is 0.6, and none puts more glow behind the QR code than Bottom does (opacity 0.17 at most there).
+ * (DESIGN.md §7, deliberately different from ConnAct): every style puts about as much glow on screen as Bottom (mean
+ * opacity about 0.1, brightest point 0.55–0.75), and the QR area stays readable (glow opacity at most 0.25 there; the
+ * QR scan tests, text colors and contrast gate decide).
  * - top / corner ("ellipse"): an elliptical glow, centered above the top-left or below the bottom-right.
  *   Top: 150 % of the width × 70 % of the height, peak 0.75 (ConnAct: 130 % × 45 %, peak 0.28).
- *   Corner: 150 % × 55 %, centered a little further into the corner (90 % / 110 %), peak 0.9 (ConnAct: 130 % × 45 % at
- *   85 % / 108 %, peak 0.28). It stays a corner glow, so it covers less of the screen than Bottom, at the same brightness.
+ *   Corner: 170 % × 80 %, centered below the bottom-right (85 % / 115 %), peak 0.85 (ConnAct: 130 % × 45 % at
+ *   85 % / 108 %, peak 0.28). As much glow as Bottom; its edge reaches the QR area at opacity 0.23 (Bottom: 0.17).
  * - diagonal / bottom ("band"): a straight fade in a CSS direction (160°: from the top left toward the bottom
  *   right; 0°: from the bottom edge upward). `reach`: how far the fade goes, as a share of the full distance
  *   (unchanged from ConnAct). Diagonal peak 0.7, Bottom peak 0.6.
  */
 export const GRADIENT_GEOMETRY = {
   top: { kind: 'ellipse', radiusX: 1.5, radiusY: 0.7, centerX: 0.2, centerY: -0.08, peak: 0.75 },
-  corner: { kind: 'ellipse', radiusX: 1.5, radiusY: 0.55, centerX: 0.9, centerY: 1.1, peak: 0.9 },
+  corner: { kind: 'ellipse', radiusX: 1.7, radiusY: 0.8, centerX: 0.85, centerY: 1.15, peak: 0.85 },
   diagonal: { kind: 'band', direction: 160, reach: 0.52, peak: 0.7 },
   bottom: { kind: 'band', direction: 0, reach: 0.48, peak: 0.6 },
 } as const
