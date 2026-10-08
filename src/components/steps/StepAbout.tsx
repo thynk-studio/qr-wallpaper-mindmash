@@ -12,8 +12,6 @@ export const TITLE_MAX = 25
 export const COMPANY_MAX = 25
 /** The counter turns blue this many characters before the limit, and red at the limit. */
 const WARN_BEFORE = 5
-/** The counter only shows once this share of the limit is used. */
-const COUNTER_FROM = 0.8
 /** The preview shrinks so it fits above the bottom bar, but never below this height (then the step scrolls). */
 const PREVIEW_MIN_HEIGHT = 160
 
@@ -38,22 +36,19 @@ type FieldProps = {
   onChange: (value: string) => void
 }
 
-/** Optional text field with a hard limit and an "X/limit" counter that appears at 80 % of the limit and warns near it. */
+/** Optional text field with a hard limit and an "X/limit" counter that warns near the limit. */
 function LimitedField({ id, label, value, max, placeholder, autoComplete, onChange }: FieldProps) {
   const count = value.length
   const tone = count >= max ? 'text-danger' : count >= max - WARN_BEFORE ? 'text-action' : ''
-  const showCount = count >= Math.ceil(max * COUNTER_FROM)
   return (
     <div className="flex flex-col gap-1.5">
       <label htmlFor={id} className={labelRow}>
         {label}
-        {showCount && (
-          <span className={labelHint} aria-hidden="true">
-            <span className={tone}>
-              {count}/{max}
-            </span>
+        <span className={labelHint} aria-hidden="true">
+          <span className={tone}>
+            {count}/{max}
           </span>
-        )}
+        </span>
       </label>
       <input
         id={id}
@@ -106,27 +101,20 @@ export function StepAbout({ name, title, company, qrOnly, onChange, preview }: P
       <h1 data-step-heading tabIndex={-1} className={stepTitle}>
         Add your details
       </h1>
-      <div className="flex flex-col">
-        <div className="flex min-h-11 items-center justify-between gap-3">
-          <span id="qr-only-label" className="text-[14px] font-semibold">
-            Show QR code only
-          </span>
-          <button
-            type="button"
-            role="switch"
-            aria-checked={qrOnly}
-            aria-labelledby="qr-only-label"
-            aria-describedby="qr-only-help"
-            onClick={() => onChange({ qrOnly: !qrOnly })}
-            className={`relative h-7 w-12 shrink-0 rounded-pill transition-colors ${qrOnly ? 'bg-action' : 'bg-chip-line'} ${focusRing}`}
-          >
-            <span aria-hidden="true" className={`absolute top-[3px] size-[22px] rounded-full transition-[left] ${qrOnly ? 'left-[23px] bg-white' : 'left-[3px] bg-ink'}`} />
-          </button>
-        </div>
-        {/* True: the switch hides the three fields and leaves the text off the wallpaper (the fields keep their text). */}
-        <p id="qr-only-help" className={helpClass}>
-          Hides name, title and company.
-        </p>
+      <div className="flex min-h-11 items-center justify-between gap-3">
+        <span id="qr-only-label" className="text-[14px] font-semibold">
+          Show QR code only
+        </span>
+        <button
+          type="button"
+          role="switch"
+          aria-checked={qrOnly}
+          aria-labelledby="qr-only-label"
+          onClick={() => onChange({ qrOnly: !qrOnly })}
+          className={`relative h-7 w-12 shrink-0 rounded-pill transition-colors ${qrOnly ? 'bg-action' : 'bg-chip-line'} ${focusRing}`}
+        >
+          <span aria-hidden="true" className={`absolute top-[3px] size-[22px] rounded-full transition-[left] ${qrOnly ? 'left-[23px] bg-white' : 'left-[3px] bg-ink'}`} />
+        </button>
       </div>
       {/* "Show QR code only" hides the fields (they keep their text) and gives the preview their room. */}
       {!qrOnly && (

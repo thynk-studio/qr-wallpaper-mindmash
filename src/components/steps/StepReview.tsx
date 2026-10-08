@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { buttonDanger, buttonSecondary, cardClass, focusRing, helpClass, stepTitle, textAction } from '../styles'
 
-export type SummaryRow = { label: string; step: 1 | 2 | 3; /** The current value, shown under the label. */ value: string }
+export type SummaryRow = { label: string; step: 1 | 2 | 3; /** The current value, shown under the label (only where given). */ value?: string }
 
 type Props = {
   preview: ReactNode
@@ -17,7 +17,7 @@ type Props = {
 
 /**
  * Step 4: preview with overlay toggle, three EDIT rows, the privacy line and "Delete my data" (with a confirmation).
- * The privacy line is true: nothing in the app sends what people enter anywhere (checked in source and build).
+ * The privacy line is true: everything entered is kept in this browser's local storage (checked in source and build).
  */
 export function StepReview({ preview, overlay, onOverlayChange, rows, onEdit, notice, error, storageNote, onDelete }: Props) {
   const [confirming, setConfirming] = useState(false)
@@ -36,7 +36,7 @@ export function StepReview({ preview, overlay, onOverlayChange, rows, onEdit, no
 
       <div className="flex min-h-11 items-center justify-between gap-3">
         <span id="overlay-label" className="text-[14px] font-semibold">
-          Preview clock and buttons
+          Preview lock screen
         </span>
         <button
           type="button"
@@ -59,7 +59,7 @@ export function StepReview({ preview, overlay, onOverlayChange, rows, onEdit, no
           <li key={r.label} className={`flex min-h-[56px] items-center justify-between gap-3 pr-2 pl-3.5 ${i ? 'border-t border-track' : ''}`}>
             <span className="flex min-w-0 flex-col">
               <span className="text-[15px] font-semibold">{r.label}</span>
-              <span className={`${helpClass} truncate`}>{r.value}</span>
+              {r.value && <span className={`${helpClass} truncate`}>{r.value}</span>}
             </span>
             <button type="button" className={textAction} aria-label={`Edit ${r.label}`} onClick={() => onEdit(r.step)}>
               Edit
@@ -69,11 +69,13 @@ export function StepReview({ preview, overlay, onOverlayChange, rows, onEdit, no
       </ul>
       {error}
 
-      <p className="pt-1 text-center text-[13px] leading-[1.5] text-muted">Everything you enter stays in this browser only. We do not send it to anyone.</p>
+      <p className="pt-1 text-center text-[13px] leading-[1.5] text-muted">Everything you enter stays in your browser only.</p>
       {!confirming ? (
         <button
           type="button"
-          className={`mx-auto -mt-1 inline-flex min-h-11 min-w-11 items-center rounded-sm px-3 text-[15px] font-semibold text-danger underline underline-offset-4 hover:no-underline ${focusRing}`}
+          // Mirrors the Bits & Pretzels edition's delete link: 12 px, muted (4.96:1 on the page), body weight, underline
+          // 2 px below, darker on hover; 44 px tall tap area through min-height, not a visible change.
+          className={`mx-auto -mt-1 inline-flex min-h-11 min-w-11 items-center rounded-sm px-3 text-[12px] text-muted underline underline-offset-2 hover:text-ink ${focusRing}`}
           onClick={() => setConfirming(true)}
         >
           Delete my data
