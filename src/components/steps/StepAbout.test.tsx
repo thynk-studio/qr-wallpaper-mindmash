@@ -20,14 +20,16 @@ describe('Step 2 compact mode (keyboard open)', () => {
   it('keyboard closed: title and preview shown', () => {
     const html = render(false)
     expect(html).not.toContain('inert')
-    expect(html).toMatch(/<div class="mt-2\.5"><canvas/)
+    expect(html).toMatch(/<div class="mt-2\.5"><button type="button" aria-label="Enlarge preview" class="relative [^"]*min-h-11 [^"]*min-w-11[^"]*"><canvas/)
+    expect(html).toContain('>Tap to enlarge</p>')
     expect(html).toContain('grid-rows-[1fr]')
   })
 
   it('keyboard open: title collapsed and inert, preview hidden; switch, note and fields stay', () => {
     const html = render(true)
     expect(html).toMatch(/<div class="grid [^"]*grid-rows-\[0fr\] opacity-0[^"]*" inert="">/)
-    expect(html).toMatch(/<div class="hidden"><canvas/)
+    expect(html).toMatch(/<div class="hidden"><button type="button" aria-label="Enlarge preview"/)
+    expect(html).not.toContain('Tap to enlarge')
     expect(html).toContain('Show QR code only')
     expect(html).toContain('>(optional)</p>')
     expect(html).not.toContain('All fields are optional')

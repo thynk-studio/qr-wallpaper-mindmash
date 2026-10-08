@@ -31,6 +31,8 @@ type Props = {
   previewRatio?: number | null
   /** The keyboard is open: the title and the preview are hidden, so the fields have the room. */
   compact?: boolean
+  /** Opens the enlarged preview (PreviewDialog); focus returns to this button when it closes. */
+  onEnlarge?: (button: HTMLButtonElement) => void
 }
 
 type FieldProps = {
@@ -91,7 +93,7 @@ function LimitedField({ id, label, value, max, placeholder, autoComplete, enterK
  * "(optional)", the switch and the three fields have the room. Enter moves Name → Job title → Company, and closes
  * the keyboard in Company. A focused field scrolls to the top of the scroll area (16 px margin), the next one below it.
  */
-export function StepAbout({ name, title, company, qrOnly, onChange, preview, previewRatio = null, compact = false }: Props) {
+export function StepAbout({ name, title, company, qrOnly, onChange, preview, previewRatio = null, compact = false, onEnlarge }: Props) {
   const rootRef = useRef<HTMLDivElement>(null)
   const previewRef = useRef<HTMLDivElement>(null)
   const [previewH, setPreviewH] = useState<number | undefined>(undefined)
@@ -168,10 +170,19 @@ export function StepAbout({ name, title, company, qrOnly, onChange, preview, pre
           <LimitedField id="f-company" label="Company" value={company} max={COMPANY_MAX} placeholder="Your company" autoComplete="organization" enterKeyHint="done" onChange={(company) => onChange({ company })} onFocus={onFieldFocus} />
         </>
       )}
-      {/* Hidden while the keyboard is open; 24 px above it (the 14 px gap plus 10). */}
+      {/* Hidden while the keyboard is open; 24 px above it (the 14 px gap plus 10). The whole preview is the button
+          that opens the enlarged view; an expand icon sits on its bottom right corner, clear of the content. */}
       <div ref={previewRef} className={compact ? 'hidden' : 'mt-2.5'}>
-        {preview(previewH)}
+        <button type="button" onClick={(e) => onEnlarge?.(e.currentTarget)} aria-label="Enlarge preview" className={`relative mx-auto block min-h-11 w-fit max-w-full min-w-11 rounded-card ${focusRing}`}>
+          {preview(previewH)}
+          <span aria-hidden="true" className="absolute -right-2 -bottom-2 grid size-7 place-items-center rounded-full border border-chip-line bg-page text-ink">
+            <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M9.5 2.5h4v4M13.5 2.5 9 7M6.5 13.5h-4v-4M2.5 13.5 7 9" />
+            </svg>
+          </span>
+        </button>
       </div>
+      {!compact && <p className={`${helpClass} -mt-2 text-center`}>Tap to enlarge</p>}
     </div>
   )
 }

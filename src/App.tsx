@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ContentPreview } from './components/ContentPreview'
 import { PhoneFrame } from './components/PhoneFrame'
+import { PreviewDialog } from './components/PreviewDialog'
 import { SaveTutorial } from './components/steps/SaveTutorial'
 import { COMPANY_MAX, NAME_MAX, StepAbout, TITLE_MAX } from './components/steps/StepAbout'
 import { StepBackground } from './components/steps/StepBackground'
@@ -82,6 +83,9 @@ export default function App() {
   const [linkAttempt, setLinkAttempt] = useState(0)
   // Shown once on Welcome after "Delete my data".
   const [deletedNotice, setDeletedNotice] = useState(false)
+  // Step 2: the enlarged preview (a dialog with its own history entry, so Back closes it).
+  const [enlarged, setEnlarged] = useState<HTMLButtonElement | null>(null)
+  const closeEnlarged = useCallback(() => setEnlarged(null), [])
   const scrollRef = useRef<HTMLElement>(null)
 
   const { view, direction, go, back } = useStepHistory(data)
@@ -243,6 +247,7 @@ export default function App() {
         compact={compact}
         previewRatio={contentCrop && contentCrop.w / contentCrop.h}
         preview={(maxHeight) => <ContentPreview source={wp.canvas} version={wp.version} crop={contentCrop} description={description} maxHeight={maxHeight} />}
+        onEnlarge={setEnlarged}
       />
     )
   } else if (step === 3) {
@@ -407,6 +412,8 @@ export default function App() {
           <div className="mx-auto flex max-w-[480px] gap-2.5 px-5 pt-3 pb-[max(26px,env(safe-area-inset-bottom))]">{bar}</div>
         </div>
       </footer>
+      {/* The same phone preview as Step 4 (clock, date and buttons), as large as fits. */}
+      {enlarged && step === 2 && <PreviewDialog aspect={W / H} preview={(w) => phone(w, { overlay: true })} onClosed={closeEnlarged} returnTo={enlarged} />}
     </div>
   )
 }
