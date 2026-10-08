@@ -171,11 +171,11 @@ The QR tile radius stays as defined in `layout.ts` (10 px on a 390 px screen) so
 Top to bottom:
 0. Background: its own static background, independent of the wallpaper gradient (the approved look): `radial-gradient(130% 75% at -5% -5%, rgba(83,99,238,1) 0%, rgba(83,99,238,0.55) 25%, rgba(83,99,238,0.2) 50%, rgba(83,99,238,0) 78%), radial-gradient(100% 65% at 115% 62%, rgba(194,248,75,0.6) 0%, rgba(194,248,75,0.34) 28%, rgba(194,248,75,0.12) 55%, rgba(194,248,75,0) 80%), #0E1A27`: navy, a soft indigo glow at the top left, a soft lime glow at the right edge. Token `WELCOME_BACKGROUND`. The logo, headline and button sit on it. Text stays white and must reach 4.5:1 over the gradient everywhere it sits.
 1. Mindmash logo, light version (see "Logo files" below), centered horizontally, large: about 270px wide on a 390px phone (roughly two thirds of the screen width, as on Mindmash's own lock screen). It sits vertically centered in the free space between the top of the screen and the text block. No decoration around it: no circles, no shapes.
-2. Headline (Display: Manrope 800, uppercase, 32/36 at 390px wide, down to 28 at 360): "Good talks deserve a follow-up", with "a follow-up" in lime (kept together), balanced over the lines, left aligned.
-3. Body (16/24, 400, white): "Your LinkedIn QR code on your lock screen makes it one scan.", left aligned.
+2. Headline (Display: Manrope 800, uppercase, 32/36 at 390px wide, down to 28 at 360): "Good talks deserve a follow-up", always three lines "GOOD TALKS / DESERVE / A FOLLOW-UP", the last in lime, left aligned.
+3. Body (400, white): "Your LinkedIn QR code on your lock screen makes it one scan.", always one line, left aligned: 16px where it fits, otherwise just small enough for the column (about 12px on a 390px phone).
 4. Primary button (leaf shape, section 5): "Create your wallpaper". On this screen without the black border (lime fill only), same size.
-5. Credit line (Caption 12/16, 400, neutral/muted, left aligned): "Made with [heart] by THYNK Studio".
-Text left-aligned on the 24px gutter; spacing headline 16, body 32, button 24, credit line, then 24 plus the safe area. Content max 480px. The heart is a small solid lime `#C2F84B` SVG heart, about the height of the text, with an accessible name ("love"). No logo, no link.
+5. Credit line (Caption 12/16, 400, neutral/muted, centered): "Made with [heart] by THYNK Studio".
+Headline and body left-aligned on the 24px gutter, credit line centered; spacing headline 16, body 32, button 24, credit line, then 24 plus the safe area. Content max 480px. The heart is a small solid lime `#C2F84B` SVG heart, about the height of the text, with an accessible name ("love"). No logo, no link.
 
 ### Logo files
 Supplied:

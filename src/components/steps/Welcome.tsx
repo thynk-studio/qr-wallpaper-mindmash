@@ -47,7 +47,7 @@ export function Welcome({ onStart, notice }: Props) {
         {/*
           Type: Manrope 400 / 700 / 800 only. Display (headline): 800, 32/36 at 390 px wide, down to 28 at 360 (line height
           1.125), balanced over two lines. Body 16/24, 400. Caption (credit line) 12/16, 400. The button label is unchanged.
-          Left-aligned on the 24 px gutter; the button spans the content width. Spacing (px): headline 16 body 32 button
+          Headline and body left-aligned on the 24 px gutter, the credit line centered; the button spans the content width. Spacing (px): headline 16 body 32 button
           24 credit line.
         */}
         <div className="relative flex flex-col text-left">
@@ -57,18 +57,24 @@ export function Welcome({ onStart, notice }: Props) {
             className="leading-[1.125] font-extrabold text-balance text-welcome-ink uppercase outline-none"
             style={{ fontSize: 'clamp(28px, calc(28px + (100vw - 360px) * 4 / 30), 32px)' }}
           >
-            {/* "a follow-up" in lime always on its own last line (never split at its hyphen); the rest is balanced. */}
-            Good talks deserve
+            {/* Always three lines: "GOOD TALKS / DESERVE / A FOLLOW-UP", the last one in lime. */}
+            Good talks
+            <br />
+            deserve
             <br />
             <span className="whitespace-nowrap text-welcome-accent">a follow-up</span>
           </h1>
-          <p className="mt-4 text-[16px] leading-[24px] font-normal text-balance text-welcome-ink">Your LinkedIn QR code on your lock screen makes it one scan.</p>
+          {/* Always one line: 16 px where it fits, otherwise just small enough for the column (the sentence is 27.9 em
+              wide; 28 em leaves a little room). About 12.3 px on a 390 px phone, 11.2 px at 360. */}
+          <p className="mt-4 leading-[24px] font-normal whitespace-nowrap text-welcome-ink" style={{ fontSize: 'min(16px, calc((min(100vw, 480px) - 48px) / 28))' }}>
+            Your LinkedIn QR code on your lock screen makes it one scan.
+          </p>
           {/* No border here (lime fill only). The button is border-box with a fixed height and full width, so removing the
               2 px border keeps its outer size; only the Welcome button changes. */}
           <button type="button" onClick={onStart} className={`${buttonPrimary.replace('border-2 border-black', 'border-0')} mt-8 w-full`}>
             Create your wallpaper
           </button>
-          <p className="mt-6 text-[12px] leading-[16px] font-normal text-welcome-muted">
+          <p className="mt-6 text-center text-[12px] leading-[16px] font-normal text-welcome-muted">
             Made with <Heart /> by THYNK Studio
           </p>
         </div>
