@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { buttonDanger, buttonSecondary, cardClass, focusRing, stepTitle, textAction } from '../styles'
+import { buttonDanger, buttonSecondary, cardClass, focusRing, helpClass, stepTitle, textAction } from '../styles'
 
-export type SummaryRow = { label: string; step: 1 | 2 | 3 }
+export type SummaryRow = { label: string; step: 1 | 2 | 3; /** The current value, shown under the label. */ value: string }
 
 type Props = {
   preview: ReactNode
@@ -30,13 +30,13 @@ export function StepReview({ preview, overlay, onOverlayChange, rows, onEdit, no
   return (
     <div className="flex flex-col gap-3 pb-6">
       <h1 data-step-heading tabIndex={-1} className={stepTitle}>
-        Save your wallpaper
+        Save and set your wallpaper
       </h1>
       <div className="flex justify-center py-0.5">{preview}</div>
 
       <div className="flex min-h-11 items-center justify-between gap-3">
         <span id="overlay-label" className="text-[14px] font-semibold">
-          Show lock screen overlay
+          Preview clock and buttons
         </span>
         <button
           type="button"
@@ -57,7 +57,10 @@ export function StepReview({ preview, overlay, onOverlayChange, rows, onEdit, no
       <ul className={`${cardClass} overflow-hidden`}>
         {rows.map((r, i) => (
           <li key={r.label} className={`flex min-h-[56px] items-center justify-between gap-3 pr-2 pl-3.5 ${i ? 'border-t border-track' : ''}`}>
-            <span className="text-[15px] font-semibold">{r.label}</span>
+            <span className="flex min-w-0 flex-col">
+              <span className="text-[15px] font-semibold">{r.label}</span>
+              <span className={`${helpClass} truncate`}>{r.value}</span>
+            </span>
             <button type="button" className={textAction} onClick={() => onEdit(r.step)}>
               Edit<span className="sr-only"> {r.label}</span>
             </button>

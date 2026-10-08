@@ -145,7 +145,7 @@ describe('label and layout on the rendered wallpaper', () => {
   it.each([
     ['iPhone', SIZE_PRESETS.iphone],
     ['short phone', SIZE_PRESETS.android],
-  ])('%s: "LET’S CONNECT!" spans exactly the visible modules and is centered on them', (_, preset) => {
+  ])('%s: the label ("SCAN TO CONNECT.") spans exactly the visible modules and is centered on them', (_, preset) => {
     const { result } = render(DEFAULT_BG, preset)
     const { modulesX, modulesWidth } = result.qrBox
     expect(Math.abs(result.labelInk.left - modulesX)).toBeLessThanOrEqual(1.5)

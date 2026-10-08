@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { HexColorPicker } from 'react-colorful'
-import { BRAND, GRADIENT_STYLES, GRADIENT_STYLE_NAMES, WALLPAPER_PRESETS } from '../../config/tokens'
+import { BRAND, BRAND_NAME, GRADIENT_STYLES, WALLPAPER_PRESETS } from '../../config/tokens'
 import { backgroundValue, parseBackground, swatchCss, type Gradient } from '../../lib/background'
 import { normalizeHex } from '../../lib/contrast'
 import { cardClass, focusRing, helpClass, stepTitle } from '../styles'
@@ -171,7 +171,7 @@ export function StepBackground({ value, gradient, onChange, onGradientChange, qr
       </div>
       {qrGate !== 'ok' && (
         <p role="status" className="-mt-1.5 text-center text-[12px] leading-[1.5] font-medium text-danger">
-          This background makes the QR hard to scan. Try a lighter or darker color.
+          Low contrast. The QR code may not scan.
         </p>
       )}
 
@@ -232,14 +232,14 @@ export function StepBackground({ value, gradient, onChange, onGradientChange, qr
               <span className={smallLabel}>Style</span>
               {/* 44 px square tiles (each named for screen readers), spread across the full width. */}
               <div role="group" aria-label="Gradient style" className="flex justify-between">
-                {GRADIENT_STYLES.map((st) => {
+                {GRADIENT_STYLES.map((st, i) => {
                   const on = gradient.style === st
                   return (
                     <button
                       key={st}
                       type="button"
                       aria-pressed={on}
-                      aria-label={GRADIENT_STYLE_NAMES[st]}
+                      aria-label={`Gradient style ${i + 1}`}
                       onClick={() => applyGradient({ ...gradient, style: st })}
                       className={`size-11 rounded-[10px] ${focusRing}`}
                     >
@@ -266,9 +266,9 @@ export function StepBackground({ value, gradient, onChange, onGradientChange, qr
                     className={`relative flex h-9 min-w-0 items-center gap-2 rounded-pill border bg-input px-2 text-left after:absolute after:inset-x-0 after:-inset-y-1 after:content-[''] ${editing === c.key ? 'border-selected' : 'border-field-line'} ${focusRing}`}
                   >
                     <span aria-hidden="true" className="size-5 shrink-0 rounded-full border border-chip-line" style={{ background: gradient[c.key] }} />
+                    {/* Swatch and label only; the hex value shows inside the color picker. */}
                     <span className="flex min-w-0 flex-col text-[12px] leading-[14px]">
                       <span className="font-bold text-muted">{c.name}</span>
-                      <span className="font-medium text-ink uppercase">{gradient[c.key]}</span>
                     </span>
                   </button>
                 ))}
@@ -289,7 +289,7 @@ export function StepBackground({ value, gradient, onChange, onGradientChange, qr
         )}
       </div>
 
-      {qrMarkSkipped && <p className={helpClass}>Your profile link is long, so the Mindmash mark is left out to keep the QR code easy to scan.</p>}
+      {qrMarkSkipped && <p className={helpClass}>Your profile link is long, so the {BRAND_NAME} mark is left out to keep the QR code easy to scan.</p>}
     </div>
   )
 }

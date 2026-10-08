@@ -13,10 +13,10 @@ import { useKeyboardViewport } from './hooks/useKeyboardViewport'
 import { useStepHistory } from './hooks/useStepHistory'
 import { useWallpaper } from './hooks/useWallpaper'
 import { DEFAULT_BACKGROUND, DEFAULT_BG, normalizeBackground, parseBackground, parseGradient, wallpaperTheme } from './lib/background'
-import { GRADIENT_DEFAULT } from './config/tokens'
+import { GRADIENT_DEFAULT, GRADIENT_STYLES, WALLPAPER_PRESETS } from './config/tokens'
 import { qrGate } from './lib/contrast'
 import { hashFor, LAST_STEP, qrContent, stepComplete, viewAfterSave, type Step } from './lib/flow'
-import { profileNameFrom } from './lib/linkedin'
+import { normalizeLinkedIn, profileNameFrom } from './lib/linkedin'
 import { QR_MARK_SRC } from './lib/qrMark'
 import { detectPlatform, detectScreen, guessPreset, isPlausiblePhone } from './lib/screenSize'
 import { saveImage, type SaveOutcome } from './lib/share'
@@ -202,10 +202,15 @@ export default function App() {
     return { x: Math.max(0, (W - tile) / 2 - m), y: top, w: Math.min(W, tile + 2 * m), h: Math.min(H - top, r.contentBottom - r.contentTop + 2 * m) }
   })()
 
+  // Summary rows on the Save step, each with its current value.
+  const linkName = normalizeLinkedIn(data.url)
+  const details = data.qrOnly ? 'QR code only' : [data.name, data.title, data.company].map((t) => t.trim()).filter(Boolean).join(' · ') || 'None'
+  const bgPreset = bg.kind === 'solid' ? WALLPAPER_PRESETS.find((p) => p.value === bg.hex) : null
+  const bgValue = bg.kind === 'gradient' ? `Gradient, style ${GRADIENT_STYLES.indexOf(bg.style) + 1}` : (bgPreset?.name ?? `Custom ${bg.hex}`)
   const rows: SummaryRow[] = [
-    { label: 'LinkedIn profile', step: 1 },
-    { label: 'Details', step: 2 },
-    { label: 'Background', step: 3 },
+    { label: 'LinkedIn link', step: 1, value: linkName.ok ? `linkedin.com/in/${linkName.name}` : 'Not added' },
+    { label: 'Details', step: 2, value: details },
+    { label: 'Background', step: 3, value: bgValue },
   ]
 
   let screen

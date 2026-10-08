@@ -1,5 +1,5 @@
 import mindmashLogo from '../../../assets/mindmash-logo-light.svg'
-import { WELCOME, WELCOME_BACKGROUND } from '../../config/tokens'
+import { BRAND_NAME, WELCOME, WELCOME_BACKGROUND } from '../../config/tokens'
 import { buttonPrimary } from '../styles'
 
 type Props = {
@@ -42,22 +42,24 @@ export function Welcome({ onStart, notice }: Props) {
         </div>
 
         <div className="relative flex flex-col">
-          <p className="text-[12px] font-bold tracking-[0.1em] text-welcome-muted uppercase">Connect more. Search less.</p>
-          {/* Three lines, never wrapping: shrinks on very narrow screens instead. */}
+          <p className="text-[12px] font-bold tracking-[0.1em] text-welcome-muted uppercase">Made for the {BRAND_NAME} community.</p>
+          {/* Two lines, never wrapping: shrinks on very narrow screens instead. The last line in lime. */}
           <h1
             data-step-heading
             tabIndex={-1}
             className="mt-3.5 leading-[1.05] font-bold whitespace-nowrap text-welcome-ink uppercase outline-none"
             style={{ fontSize: 'min(32px, 9.4vw)' }}
           >
-            Your LinkedIn.
+            Connecting
             <br />
-            Right on your
-            <br />
-            <span className="text-welcome-accent">Lock screen.</span>
+            <span className="text-welcome-accent">made easier.</span>
           </h1>
-          <button type="button" onClick={onStart} className={`${buttonPrimary} mt-7 w-full`}>
-            Get your wallpaper
+          {/* Body text (Body style, DESIGN.md §3: 15 px Light) in the Welcome text color. */}
+          <p className="mt-3 text-[15px] leading-[1.5] font-light text-welcome-ink">Your LinkedIn QR code. Right on your lock screen.</p>
+          {/* Trust line: centered, small, muted (the credit line's style), directly above the button. */}
+          <p className="mt-7 text-center text-[12px] font-medium text-welcome-muted">Free. No account needed.</p>
+          <button type="button" onClick={onStart} className={`${buttonPrimary} mt-2.5 w-full`}>
+            Create your wallpaper
           </button>
           <p className="mt-6 text-center text-[12px] font-medium text-welcome-muted">
             Made with <Heart /> by THYNK Studio

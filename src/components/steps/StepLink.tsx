@@ -89,15 +89,15 @@ export function StepLink({ url, onUrlChange, attempt }: Props) {
   return (
     <div className="flex flex-col gap-3.5 pb-6">
       <h1 data-step-heading tabIndex={-1} className={stepTitle}>
-        Your LinkedIn
+        Add your LinkedIn link
       </h1>
       <p className={introClass}>
-        Your wallpaper needs the link to your LinkedIn profile. Paste it, or upload a screenshot of your LinkedIn QR code. We read the link from the screenshot, so you don’t have to look it up.
+        Your wallpaper gets a new QR code built from your LinkedIn link.
       </p>
 
       <div className="flex flex-col gap-1.5">
         <label htmlFor="linkedin-url" className={labelRow}>
-          LinkedIn profile URL
+          LinkedIn link
         </label>
         {/* "linkedin.com/in/" is fixed; only the profile name is typed. Tapping the prefix focuses the input. */}
         <div
@@ -151,12 +151,14 @@ export function StepLink({ url, onUrlChange, attempt }: Props) {
 
       <input ref={fileRef} type="file" accept="image/*" className="sr-only" tabIndex={-1} aria-hidden="true" onChange={(e) => handleQrFile(e.target.files?.[0])} />
       <button type="button" className={`${buttonSecondarySmall} w-full`} onClick={() => fileRef.current?.click()} disabled={busy} >
-        {busy ? 'Reading QR code…' : 'Upload LinkedIn QR code'}
+        {busy ? 'Reading QR code…' : 'Add QR screenshot'}
       </button>
       <div className="-mt-1.5 flex flex-col gap-1">
-        <p className={helpClass}>Open your QR code in the LinkedIn app, take a screenshot, and choose it here.</p>
-        {/* True: decodeQr.ts reads the image in the browser (local object URL, canvas, jsQR); nothing is sent anywhere. */}
-        <p className={helpClass}>The image is read on your device and not uploaded.</p>
+        <p className={helpClass}>No link at hand? Add a screenshot of your LinkedIn QR code. The app only reads your link from it.</p>
+        <p className={helpClass}>Open your QR code in the LinkedIn app, take a screenshot, and add it here.</p>
+        {/* True: decodeQr.ts reads the image in the browser (local object URL, canvas, jsQR), nothing is sent anywhere, and
+            only the decoded link is kept; the wallpaper never draws the screenshot. */}
+        <p className={helpClass}>The screenshot is read on your device. It is never uploaded and does not appear on your wallpaper.</p>
       </div>
       {uploadStatus && (
         <p role={uploadStatus.kind === 'error' ? 'alert' : 'status'} className={`text-[14px] font-medium ${uploadStatus.kind === 'error' ? 'text-danger' : 'text-ink'}`}>
@@ -169,11 +171,11 @@ export function StepLink({ url, onUrlChange, attempt }: Props) {
           <span aria-hidden="true" className="grid size-5 shrink-0 place-items-center rounded-full border border-black bg-accent text-[11px] font-extrabold text-on-accent">
             ✓
           </span>
-          <span className="min-w-0 flex-1 truncate text-[14px]">
-            <span className="sr-only">Valid link: </span>linkedin.com/in/{result.name}
-          </span>
+          <span className="shrink-0 text-[14px]">Link found</span>
+          <span className="min-w-0 flex-1 truncate text-[14px]">linkedin.com/in/{result.name}</span>
+          {/* Opens the profile link (result.url, https://www.linkedin.com/in/<name>) in a new tab. */}
           <a href={result.url} target="_blank" rel="noopener noreferrer" className={`${textAction} ${focusRing}`}>
-            Test link<span className="sr-only"> (opens in a new tab)</span>
+            Open profile<span className="sr-only"> (opens in a new tab)</span>
           </a>
         </div>
       )}

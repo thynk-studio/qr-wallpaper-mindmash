@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import type { SavedData } from '../../lib/storage'
-import { focusRing, inputClass, labelHint, labelRow, stepTitle } from '../styles'
+import { focusRing, helpClass, inputClass, labelHint, labelRow, stepTitle } from '../styles'
 
 /**
  * Limits, tested against the wallpaper. Title and company: 25, one line each (they fit at full size in
@@ -12,6 +12,8 @@ export const TITLE_MAX = 25
 export const COMPANY_MAX = 25
 /** The counter turns blue this many characters before the limit, and red at the limit. */
 const WARN_BEFORE = 5
+/** The counter only shows once this share of the limit is used. */
+const COUNTER_FROM = 0.8
 /** The preview shrinks so it fits above the bottom bar, but never below this height (then the step scrolls). */
 const PREVIEW_MIN_HEIGHT = 160
 
@@ -36,17 +38,22 @@ type FieldProps = {
   onChange: (value: string) => void
 }
 
-/** Optional text field with a hard limit and an "X/limit" counter that warns near the limit. */
+/** Optional text field with a hard limit and an "X/limit" counter that appears at 80 % of the limit and warns near it. */
 function LimitedField({ id, label, value, max, placeholder, autoComplete, onChange }: FieldProps) {
   const count = value.length
   const tone = count >= max ? 'text-danger' : count >= max - WARN_BEFORE ? 'text-action' : ''
+  const showCount = count >= Math.ceil(max * COUNTER_FROM)
   return (
     <div className="flex flex-col gap-1.5">
       <label htmlFor={id} className={labelRow}>
         {label}
-        <span className={labelHint} aria-hidden="true">
-          optional · <span className={tone}>{count}/{max}</span>
-        </span>
+        {showCount && (
+          <span className={labelHint} aria-hidden="true">
+            <span className={tone}>
+              {count}/{max}
+            </span>
+          </span>
+        )}
       </label>
       <input
         id={id}
@@ -70,7 +77,7 @@ function LimitedField({ id, label, value, max, placeholder, autoComplete, onChan
  * wallpaper is just the QR code and its label), each with a character limit. With "Show QR code only" on, the fields
  * are hidden (they keep their text) and the wallpaper leaves the text out; only the switch and a larger preview remain. Below them a live preview of the content,
  * as large as fits: like the Step 3 preview, it takes the height left in the scroll area once everything else is placed,
- * so the whole card (with "LET'S CONNECT!") stays visible above the bottom bar, down to PREVIEW_MIN_HEIGHT.
+ * so the whole card (with "SCAN TO CONNECT.") stays visible above the bottom bar, down to PREVIEW_MIN_HEIGHT.
  */
 export function StepAbout({ name, title, company, qrOnly, onChange, preview }: Props) {
   const rootRef = useRef<HTMLDivElement>(null)
@@ -97,32 +104,36 @@ export function StepAbout({ name, title, company, qrOnly, onChange, preview }: P
   return (
     <div ref={rootRef} className="flex flex-col gap-3.5 pb-6">
       <h1 data-step-heading tabIndex={-1} className={stepTitle}>
-        About you
+        Add your details
       </h1>
-      <div className="flex min-h-11 items-center justify-between gap-3">
-        <span id="qr-only-label" className="text-[14px] font-semibold">
-          Show QR code only
-        </span>
-        <button
-          type="button"
-          role="switch"
-          aria-checked={qrOnly}
-          aria-labelledby="qr-only-label"
-          aria-describedby="qr-only-help"
-          onClick={() => onChange({ qrOnly: !qrOnly })}
-          className={`relative h-7 w-12 shrink-0 rounded-pill transition-colors ${qrOnly ? 'bg-action' : 'bg-chip-line'} ${focusRing}`}
-        >
-          <span aria-hidden="true" className={`absolute top-[3px] size-[22px] rounded-full transition-[left] ${qrOnly ? 'left-[23px] bg-white' : 'left-[3px] bg-ink'}`} />
-        </button>
+      <div className="flex flex-col">
+        <div className="flex min-h-11 items-center justify-between gap-3">
+          <span id="qr-only-label" className="text-[14px] font-semibold">
+            Show QR code only
+          </span>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={qrOnly}
+            aria-labelledby="qr-only-label"
+            aria-describedby="qr-only-help"
+            onClick={() => onChange({ qrOnly: !qrOnly })}
+            className={`relative h-7 w-12 shrink-0 rounded-pill transition-colors ${qrOnly ? 'bg-action' : 'bg-chip-line'} ${focusRing}`}
+          >
+            <span aria-hidden="true" className={`absolute top-[3px] size-[22px] rounded-full transition-[left] ${qrOnly ? 'left-[23px] bg-white' : 'left-[3px] bg-ink'}`} />
+          </button>
+        </div>
+        {/* True: the switch hides the three fields and leaves the text off the wallpaper (the fields keep their text). */}
+        <p id="qr-only-help" className={helpClass}>
+          Hides name, title and company.
+        </p>
       </div>
-      <p id="qr-only-help" className="sr-only">
-        Leaves your name, title and company off the wallpaper and hides their fields. Your text is kept for when you switch it off.
-      </p>
       {/* "Show QR code only" hides the fields (they keep their text) and gives the preview their room. */}
       {!qrOnly && (
         <>
+          <p className={helpClass}>All fields are optional.</p>
           <LimitedField id="f-name" label="Name" value={name} max={NAME_MAX} placeholder="Your name" autoComplete="name" onChange={(name) => onChange({ name })} />
-          <LimitedField id="f-title" label="Title" value={title} max={TITLE_MAX} placeholder="Your title" autoComplete="organization-title" onChange={(title) => onChange({ title })} />
+          <LimitedField id="f-title" label="Job title" value={title} max={TITLE_MAX} placeholder="Your title" autoComplete="organization-title" onChange={(title) => onChange({ title })} />
           <LimitedField id="f-company" label="Company" value={company} max={COMPANY_MAX} placeholder="Your company" autoComplete="organization" onChange={(company) => onChange({ company })} />
         </>
       )}
