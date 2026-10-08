@@ -15,11 +15,11 @@ import { useWallpaper } from './hooks/useWallpaper'
 import { DEFAULT_BACKGROUND, DEFAULT_BG, normalizeBackground, parseBackground, parseGradient, wallpaperTheme } from './lib/background'
 import { GRADIENT_DEFAULT } from './config/tokens'
 import { qrGate } from './lib/contrast'
-import { hashFor, LAST_STEP, qrContent, stepComplete, type Step } from './lib/flow'
+import { hashFor, LAST_STEP, qrContent, stepComplete, viewAfterSave, type Step } from './lib/flow'
 import { profileNameFrom } from './lib/linkedin'
 import { QR_MARK_SRC } from './lib/qrMark'
 import { detectPlatform, detectScreen, guessPreset, isPlausiblePhone } from './lib/screenSize'
-import { saveImage } from './lib/share'
+import { saveImage, type SaveOutcome } from './lib/share'
 import { clearData, loadData, saveData, type SavedData } from './lib/storage'
 
 const DEFAULTS: SavedData = {
@@ -75,6 +75,8 @@ export default function App() {
   const [showOverlay, setShowOverlay] = useState(true)
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState<string | null>(null)
+  // How the last save ended ('shared', 'downloaded' or 'cancelled'); the post-save screen adapts to it.
+  const [saveOutcome, setSaveOutcome] = useState<SaveOutcome | null>(null)
   const [storageNote, setStorageNote] = useState<string | null>(null)
   // Step 1: counts taps on Next (or Done) without a valid link; each one shows the inline error and focuses the field.
   const [linkAttempt, setLinkAttempt] = useState(0)
@@ -144,7 +146,10 @@ export default function App() {
       // iPhone: share sheet with only the image → "Save Image" puts it in Photos.
       // Android's share sheet has no reliable "save" target, so it (and computers) download instead.
       const outcome = await saveImage(file, platform === 'ios')
-      if (outcome !== 'cancelled') go({ step: LAST_STEP, done: true })
+      setSaveOutcome(outcome)
+      // Always move on, also after a cancel (iOS can report one after a successful save). From "Save again" on the
+      // post-save screen itself, stay there.
+      if (!view.done) go(viewAfterSave())
     } catch {
       setSaveError("We couldn't create the image. Try again.")
     } finally {
@@ -241,7 +246,7 @@ export default function App() {
       />
     )
   } else if (view.done) {
-    screen = <SaveTutorial platform={platform} />
+    screen = <SaveTutorial platform={platform} outcome={saveOutcome} onSaveAgain={handleSave} saving={saving} />
   } else {
     screen = (
       <StepReview

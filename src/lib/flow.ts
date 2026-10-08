@@ -33,6 +33,13 @@ export function resolveStep(requested: Step, d: FlowData): Step {
   return requested
 }
 
+/**
+ * Where saving leads: always to the "Set it as your lock screen" screen, whatever the share sheet reported. iOS can
+ * report a cancel (AbortError) even after "Save Image" worked, so a cancel must not keep people on the Save screen;
+ * that screen shows a "Save again" button instead (see SaveTutorial).
+ */
+export const viewAfterSave = (): View => ({ step: LAST_STEP, done: true })
+
 export const hashFor = (v: View) => (v.step === 0 ? '#' : v.done ? '#done' : `#step-${v.step}`)
 
 /** Reads a view from a URL hash (used on first load and when history.state is missing). */

@@ -30,6 +30,8 @@ export async function saveImage(file: File, preferShare: boolean): Promise<SaveO
       await navigator.share({ files: [file] })
       return 'shared'
     } catch (err) {
+      // Note: iOS may report AbortError even after the image was saved from the share sheet, so 'cancelled' does not
+      // reliably mean "not saved". The app still moves on and offers "Save again" (see viewAfterSave in flow.ts).
       if (err instanceof DOMException && err.name === 'AbortError') return 'cancelled'
       // e.g. NotAllowedError: fall through to download.
     }

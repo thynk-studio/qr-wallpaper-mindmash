@@ -1,8 +1,15 @@
 import { useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import type { Platform } from '../../lib/screenSize'
-import { focusRing, stepTitle } from '../styles'
+import type { SaveOutcome } from '../../lib/share'
+import { buttonPrimary, focusRing, stepTitle } from '../styles'
 
-type Props = { platform: Platform }
+type Props = {
+  platform: Platform
+  /** How saving ended. 'cancelled': the share sheet was closed (or iOS said so after saving): offer "Save again". */
+  outcome?: SaveOutcome | null
+  onSaveAgain?: () => void
+  saving?: boolean
+}
 type Tab = 'ios' | 'android'
 
 /**
@@ -72,9 +79,10 @@ function StepList({ tab }: { tab: Tab }) {
 /**
  * After saving: how to set it as the lock screen. On an iPhone or iPad only the iPhone steps, on an Android phone only
  * the Android steps (no tabs). Only on a computer or an unknown device both, with tabs and a note to send the image to
- * the phone first.
+ * the phone first. If the share sheet reported a cancel, a short note and "Save again" come first.
  */
-export function SaveTutorial({ platform }: Props) {
+export function SaveTutorial({ platform, outcome = null, onSaveAgain, saving = false }: Props) {
+  const cancelled = outcome === 'cancelled'
   const [tab, setTab] = useState<Tab>('ios')
   const tabRefs = { ios: useRef<HTMLButtonElement>(null), android: useRef<HTMLButtonElement>(null) }
   const order: Tab[] = ['ios', 'android']
@@ -90,10 +98,21 @@ export function SaveTutorial({ platform }: Props) {
 
   return (
     <div className="flex flex-col gap-3.5 pt-[max(8px,env(safe-area-inset-top))] pb-6">
-      <p className="text-[12px] font-bold tracking-[0.1em] text-action uppercase">Saved</p>
+      {/* "Saved" would contradict the note below after a cancel. */}
+      {!cancelled && <p className="text-[12px] font-bold tracking-[0.1em] text-action uppercase">Saved</p>}
       <h1 data-step-heading tabIndex={-1} className={stepTitle}>
         Set it as your lock screen
       </h1>
+      {cancelled && (
+        <div role="status" className="flex flex-col gap-3 rounded-card border border-danger bg-surface p-4">
+          <p className="text-[15px] leading-[1.45] font-semibold text-ink">Your image has not been saved yet.</p>
+          {onSaveAgain && (
+            <button type="button" className={`${buttonPrimary} w-full`} onClick={onSaveAgain} disabled={saving}>
+              {saving ? 'Preparing…' : 'Save again'}
+            </button>
+          )}
+        </div>
+      )}
 
       {phone ? (
         <div className="flex flex-col gap-3">
