@@ -60,12 +60,12 @@ export const UI = {
 } as const
 
 /**
- * The Welcome screen's look, switched in one place (DESIGN.md §6). 'light': the off-white page of Steps 1 to 4, the dark
- * logo, the bordered lime button (the default). 'dark': the earlier navy look (WELCOME_BACKGROUND, the light logo, white
- * text, a borderless lime button, a hairline around the arrow tab). The hero card looks the same in both.
+ * The Welcome screen's look, switched in one place (DESIGN.md §6). 'dark' (the default): the navy look
+ * (WELCOME_BACKGROUND, the light logo, a borderless lime button, the muted credit line). 'light': the off-white page of
+ * Steps 1 to 4, the dark logo, the bordered lime button. The hero card looks the same in both.
  */
 export type WelcomeTheme = 'light' | 'dark'
-export const WELCOME_THEME: WelcomeTheme = 'light'
+export const WELCOME_THEME: WelcomeTheme = 'dark'
 
 /** Welcome screen (DESIGN.md §2 and §6). */
 export const WELCOME = {

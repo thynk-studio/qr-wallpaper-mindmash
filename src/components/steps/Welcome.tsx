@@ -1,7 +1,6 @@
 import { useEffect } from 'react'
 import logoOnDark from '../../../assets/mindmash-logo-light.svg'
 import logoOnLight from '../../../assets/mindmash-logo-dark.svg'
-import robot from '../../../assets/mindmash-robot.svg'
 import { BRAND, UI, WELCOME, WELCOME_BACKGROUND, WELCOME_THEME, type WelcomeTheme } from '../../config/tokens'
 import { buttonPrimary } from '../styles'
 
@@ -23,7 +22,7 @@ function Heart() {
 }
 
 /**
- * Gap between the bottom of the logo and the card's top edge. The robot badge reaches 1.35rem (21.6 px) into it, so the
+ * Gap between the bottom of the logo and the card's top edge. The lime badge reaches 1.35rem (21.6 px) into it, so the
  * minimum is 46 px (not 40): at least 24 px stay between the badge and the logo on every screen.
  */
 const LOGO_TO_CARD = 'clamp(46px, 6.5vh, 56px)'
@@ -32,16 +31,14 @@ const LOGO_TO_CARD = 'clamp(46px, 6.5vh, 56px)'
  * the gap between lines 1 and 2 (measured at 390 px wide, see DESIGN.md §6).
  */
 const TAG_MARGIN_TOP = '0'
-/** The robot in the badge: a subtle watermark (the same robot is in the logo). */
-const ROBOT_OPACITY = 0.55
 
 /**
  * The hero card (from the Figma Make design): brand blue with a ring pattern in the top right, the headline
- * "GOOD TALKS / DESERVE / A FOLLOW-UP" (the last line a lime tag), the supporting line, a lime robot badge on the top edge
- * and a black arrow tab on the bottom edge. Looks the same in both themes, except the hairline around the arrow tab
- * on the dark page.
+ * "GOOD TALKS / DESERVE / A FOLLOW-UP" (the last line a lime tag), the supporting line, an empty lime badge on the top
+ * edge and a black arrow tab on the bottom edge (with a hairline, so its lower part stays visible on the navy page).
+ * Looks the same in both themes.
  */
-function HeroCard({ dark }: { dark: boolean }) {
+function HeroCard() {
   return (
     <div
       className="relative isolate rounded-[2.5rem_0_2.5rem_0] px-6 pt-[5.15rem] pb-[4.25rem] shadow-[0_1.75rem_5rem_rgba(0,0,0,0.22)] min-[480px]:px-9 min-[480px]:pb-[4.75rem] [@media(min-height:600px)_and_(max-height:759px)]:pt-[3.75rem] [@media(min-height:600px)_and_(max-height:759px)]:pb-[3rem] [@media(max-height:599px)]:pt-[3.25rem] [@media(max-height:599px)]:pb-[2.6rem]"
@@ -81,16 +78,14 @@ function HeroCard({ dark }: { dark: boolean }) {
         Your LinkedIn QR code on your lock screen makes it one scan
       </p>
 
-      {/* Robot badge on the top edge (decorative). */}
-      <div aria-hidden="true" className="absolute -top-[1.35rem] right-5 grid size-[4.5rem] place-items-center rounded-[1.4rem_1.4rem_0_1.4rem]" style={{ background: BRAND.lime }}>
-        <img src={robot} alt="" className="h-[68%] w-[56%] object-contain" style={{ opacity: ROBOT_OPACITY }} />
-      </div>
+      {/* Lime badge on the top edge: an empty shape (decorative). */}
+      <div aria-hidden="true" className="absolute -top-[1.35rem] right-5 size-[4.5rem] rounded-[1.4rem_1.4rem_0_1.4rem]" style={{ background: BRAND.lime }} />
 
       {/* Arrow tab on the bottom edge (decorative, not a control). */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute right-5 -bottom-[1.15rem] grid size-[3.6rem] place-items-center rounded-[0_1.15rem_1.15rem_1.15rem] bg-black"
-        style={dark ? { outline: '1px solid rgba(255, 255, 255, 0.15)' } : undefined}
+        style={{ outline: '1px solid rgba(255, 255, 255, 0.15)' }}
       >
         <svg viewBox="0 0 28 28" width="28" height="28" fill="none" stroke={BRAND.lime} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
           <path d="M14 5v17M7 15l7 7 7-7" />
@@ -101,11 +96,10 @@ function HeroCard({ dark }: { dark: boolean }) {
 }
 
 /**
- * Welcome (DESIGN.md §6). Top to bottom: the logo (128 px, centered), the hero card, free space, the button
- * "Create your wallpaper" and the credit line, both anchored at the bottom. WELCOME_THEME (tokens.ts) picks the look:
- * 'light' (default): the off-white page of Steps 1 to 4, the dark logo, the bordered lime button, the muted credit line.
- * 'dark': the earlier navy look: WELCOME_BACKGROUND, the light logo, a borderless lime button, a hairline around the
- * arrow tab. Short screens (under 760 px tall) get less card padding first; very short ones (under 600 px) a 112 px logo
+ * Welcome (DESIGN.md §6). Top to bottom: the notice area, the logo (128 px, centered), the hero card, free space, the
+ * button "Create your wallpaper" and the credit line, both anchored at the bottom. WELCOME_THEME (tokens.ts) picks the
+ * look: 'dark' (default): the navy WELCOME_BACKGROUND, the light logo, a borderless lime button, the muted credit line.
+ * 'light': the off-white page of Steps 1 to 4, the dark logo, the bordered lime button. Short screens (under 760 px tall) get less card padding first; very short ones (under 600 px) a 112 px logo
  * and a little less card padding again, so everything fits without scrolling down to 320 × 568.
  */
 export function Welcome({ onStart, notice, theme = WELCOME_THEME }: Props) {
@@ -143,7 +137,7 @@ export function Welcome({ onStart, notice, theme = WELCOME_THEME }: Props) {
         <img src={dark ? logoOnDark : logoOnLight} alt="Mindmash" className="mx-auto block h-auto w-32 shrink-0 [@media(max-height:599px)]:w-28" />
 
         <div className="shrink-0" style={{ marginTop: LOGO_TO_CARD }}>
-          <HeroCard dark={dark} />
+          <HeroCard />
         </div>
 
         {/* Free space: at least 40 px between the arrow tab (which hangs 1.15rem below the card) and the button. */}

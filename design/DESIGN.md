@@ -168,23 +168,24 @@ The QR tile radius stays as defined in `layout.ts` (10 px on a 390 px screen) so
 
 ## 6. Welcome screen
 
-One setting picks the look: `WELCOME_THEME` in `src/config/tokens.ts`, `'light'` (default) or `'dark'`. It switches the page background, the logo version, the text colors, the credit line color, the button border and the arrow tab's hairline. The hero card is the same in both.
+One setting picks the look: `WELCOME_THEME` in `src/config/tokens.ts`, `'dark'` (default: the navy screen) or `'light'` (the off-white page of Steps 1 to 4). It switches the page background, the logo version, the credit line color and the button border. The hero card is the same in both.
 
 Top to bottom (both themes):
-1. Mindmash logo, 128px wide (112px on screens under 600px tall), centered, at the top. Top padding max(24px, safe area + 12px). Light: the dark logo (`mindmash-logo-dark.svg`, viewBox cropped like the light one). Dark: the light logo.
-2. Hero card (from the Figma Make design "Enhance Welcome Screen Style"), clamp(46px, 6.5vh, 56px) below the logo. The minimum is 46px, not 40, so at least 24px stay between the robot badge (it reaches 21.6px above the card) and the logo.
+0. Notice area (the one-time message after "Delete my data"), at the very top.
+1. Mindmash logo, 128px wide (112px on screens under 600px tall), centered, at the top. Top padding max(24px, safe area + 12px). Dark (default): the light logo (`mindmash-logo-light.svg`). Light: the dark logo (`mindmash-logo-dark.svg`, viewBox cropped like the light one).
+2. Hero card (from the Figma Make design "Enhance Welcome Screen Style"), clamp(46px, 6.5vh, 56px) below the logo. The minimum is 46px, not 40, so at least 24px stay between the lime badge (it reaches 21.6px above the card) and the logo.
    - Surface: brand blue `#3545D6` (token `WELCOME.card`), radius 2.5rem 0 2.5rem 0, shadow 0 1.75rem 5rem rgba(0,0,0,0.22). Padding 5.15rem 1.5rem 4.25rem (from 480px wide: 5.15rem 2.25rem 4.75rem); 3.75rem / 3rem top and bottom on screens 600 to 759px tall, 3.25rem / 2.6rem under 600px. Full content width.
    - Pattern: one ring in the top right (17rem, 1px white at 24 %, halos of 2.3rem and 4.6rem in indigo at 32 % and 18 %), clipped to the card.
    - Headline (h1, uppercase via CSS), clamp(2.15rem, 10.8vw, 3.5rem): "Good talks" / "deserve" in white, 700, line height 1; then "a follow-up" as a lime tag: black text, 800, 0.88em, padding 0.03em 0.16em 0.09em, radius 0 0.28em 0.28em 0, translateX(-0.16em) rotate(-0.5deg), top margin 0. With that margin the gap between the capitals of lines 1 and 2 equals the gap between line 2 and the capitals inside the tag (11px each at 390px wide).
    - Supporting line (p): "Your LinkedIn QR code on your lock screen makes it one scan" (no final full stop, deliberately). Max 19rem, 1.25rem below the headline, white at 78 % (`WELCOME.cardMuted`), 0.88rem, line height 1.5, 400, left aligned, balanced.
-   - Robot badge (decorative): 4.5rem lime square on the top edge (top -1.35rem, right 1.25rem), radius 1.4rem 1.4rem 0 1.4rem, with the robot only (`mindmash-robot.svg`: the robot strokes from the mark, without the disc) in off-white `#FEFEFC` at 55 % opacity, as a subtle watermark.
-   - Arrow tab (decorative): 3.6rem black square on the bottom edge (bottom -1.15rem, right 1.25rem), radius 0 1.15rem 1.15rem 1.15rem, a lime down arrow (inline SVG). Dark theme only: a 1px hairline in white at 15 %.
+   - Lime badge (decorative): an empty 4.5rem lime square on the top edge (top -1.35rem, right 1.25rem), radius 1.4rem 1.4rem 0 1.4rem. No icon, image or text inside.
+   - Arrow tab (decorative): 3.6rem black square on the bottom edge (bottom -1.15rem, right 1.25rem), radius 0 1.15rem 1.15rem 1.15rem, a lime down arrow (inline SVG), a 1px hairline in white at 15 % so its lower part stays visible on the navy page.
 3. Free space (at least 40px between the arrow tab and the button).
-4. Primary button (leaf shape, section 5): "Create your wallpaper". Light: with the black 2px border, as on the other screens (the border carries the shape on the off-white page; lime alone is 1.3:1 there). Dark: lime fill only.
-5. Credit line (12/16, 400, centered): "Made with [heart] by THYNK Studio". Light: ui/muted. Dark: neutral/muted.
+4. Primary button (leaf shape, section 5): "Create your wallpaper". Dark (default): lime fill only, no border. Light: with the black 2px border, as on the other screens (the border carries the shape on the off-white page; lime alone is 1.1:1 there).
+5. Credit line (12/16, 400, centered): "Made with [heart] by THYNK Studio". Dark: neutral/muted. Light: ui/muted.
 6. 24px plus the safe area below.
 
-Backgrounds: light uses the page color of Steps 1 to 4 (`#F5F4EF`), also on `html` (overscroll) and as the `theme-color`; dark uses `WELCOME_BACKGROUND` (navy with indigo and lime glows) and sets `theme-color` to navy while it shows. The one-time notice after "Delete my data" sits above the logo (light: ui/surface card, ui/text).
+Backgrounds: dark (default) uses `WELCOME_BACKGROUND` (navy with indigo and lime glows) and sets `theme-color` to navy while it shows; light uses the page color of Steps 1 to 4 (`#F5F4EF`), which is also the `html` background and the `theme-color` of all other screens. The notice keeps its look (dark: translucent black with white text; light: ui/surface card, ui/text).
 
 ### Logo files
 Supplied:

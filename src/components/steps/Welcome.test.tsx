@@ -6,8 +6,11 @@ import { Welcome } from './Welcome'
 const render = (theme?: 'light' | 'dark') => renderToStaticMarkup(<Welcome onStart={() => {}} theme={theme} />)
 
 describe('Welcome hero card', () => {
-  it('the light theme is the default', () => {
-    expect(WELCOME_THEME).toBe('light')
+  it('the navy (dark) theme is the default', () => {
+    expect(WELCOME_THEME).toBe('dark')
+    const html = render()
+    expect(html).toContain('mindmash-logo-light.svg')
+    expect(html).toMatch(/<button[^>]*border-0/)
   })
 
   it('keeps the headline as the focusable h1, in three lines, the last one the lime tag', () => {
@@ -34,9 +37,12 @@ describe('Welcome hero card', () => {
     expect(dark).toContain('welcome-dark')
   })
 
-  it('the robot badge and arrow tab are decorative', () => {
-    const html = render()
-    expect(html).toMatch(/<div aria-hidden="true"[^>]*><img src="[^"]*mindmash-robot\.svg" alt=""/)
-    expect(html).not.toMatch(/<button[^>]*>\s*<svg[^>]*viewBox="0 0 28 28"/)
+  it('the lime badge is an empty, decorative shape; the arrow tab is decorative and always has its hairline', () => {
+    for (const theme of ['dark', 'light'] as const) {
+      const html = render(theme)
+      expect(html).toMatch(/<div aria-hidden="true" class="absolute -top-\[1\.35rem\][^"]*" style="background:#C2F84B"><\/div>/)
+      expect(html).not.toContain('<img src="/assets/mindmash-robot')
+      expect(html).toMatch(/<div aria-hidden="true" class="pointer-events-none absolute right-5 -bottom-\[1\.15rem\][^"]*" style="outline:1px solid rgba\(255, 255, 255, 0\.15\)"><svg/)
+    }
   })
 })
