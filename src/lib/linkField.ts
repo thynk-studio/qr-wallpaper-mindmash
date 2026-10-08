@@ -4,8 +4,6 @@ import { isPlausibleProfileSlug, normalizeLinkedIn, type LinkedInError } from '.
 export const LINK_REQUIRED = 'Add your LinkedIn profile link or upload your LinkedIn QR code to continue.'
 /** Shown after a pause in typing when the field has content that isn't a plausible profile name. */
 export const NOT_A_PROFILE = 'That does not look like a LinkedIn profile link.'
-/** How long "Generating your personal QR code" shows on Step 1 before the QR code fades in. */
-export const QR_GENERATING_MS = 2500
 
 /** Errors that say more than the hint (a short link, a company page): shown as before. */
 const SPECIFIC: LinkedInError[] = ['short-link', 'not-personal']

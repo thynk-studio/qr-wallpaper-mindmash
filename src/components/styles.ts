@@ -55,3 +55,7 @@ export const textAction = 'inline-flex min-h-11 shrink-0 items-center rounded-sm
 
 /** Cards (surface fill, light line, radius 16). */
 export const cardClass = 'rounded-card border border-line bg-surface'
+
+/** Collapsing parts (title, header, bottom bar) in compact mode: height and opacity, about 150 ms, none with reduced motion. */
+export const collapsible = (hidden: boolean) =>
+  `grid transition-[grid-template-rows,opacity,margin] duration-150 ease-out motion-reduce:transition-none ${hidden ? 'grid-rows-[0fr] opacity-0' : 'grid-rows-[1fr] opacity-100'}`

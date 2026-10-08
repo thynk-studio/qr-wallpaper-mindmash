@@ -1,6 +1,5 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { BRAND, UI } from '../../config/tokens'
-import { linkFieldState, QR_GENERATING_MS } from '../../lib/linkField'
+import { useEffect, useRef, useState } from 'react'
+import { linkFieldState } from '../../lib/linkField'
 import { cleanProfileInput, looksLikeLink, normalizeLinkedIn, PROFILE_PREFIX } from '../../lib/linkedin'
 import { buttonSecondarySmall, cardClass, focusRing, helpClass, labelRow, stepTitle, textAction } from '../styles'
 
@@ -10,59 +9,16 @@ type Props = {
   onUrlChange: (name: string) => void
   /** Goes up each time Next (or Done) is tapped without a valid link: show why and move focus to the field. */
   attempt: number
-  /** The real QR code for the current link, cropped from the rendered wallpaper (same renderer and mark). */
-  qrPreview: ReactNode
 }
 
-/** The hint (and the start of the QR animation) wait for this pause in typing. */
+/** The hint waits for this pause in typing. */
 const SETTLE_MS = 600
-
-/**
- * After a validated link has stayed unchanged for 600 ms: a spinner with "Generating your personal QR code" for
- * QR_GENERATING_MS, then a cross-fade to the real QR code with "Ready.". `animate` is false for a link that was already
- * shown (back on this step, unchanged): then the final state shows at once. Reduced motion: a static ring, then a fade.
- * The box keeps one size in both phases, so nothing below it moves.
- */
-function QrBuild({ animate, preview }: { animate: boolean; preview: ReactNode }) {
-  // Decided once, when it appears: later renders (the link is then marked as shown) must not cut the animation short.
-  const [generating, setGenerating] = useState(animate)
-  const [fade] = useState(animate)
-  useEffect(() => {
-    if (!generating) return
-    const t = window.setTimeout(() => setGenerating(false), QR_GENERATING_MS)
-    return () => clearTimeout(t)
-  }, [generating])
-  return (
-    <div className="flex flex-col items-center gap-2 pt-1">
-      <div aria-hidden="true" className="relative size-[112px]">
-        {generating ? (
-          <svg viewBox="0 0 80 80" className="qr-spinner absolute inset-[16px] size-[80px]">
-            <circle cx="40" cy="40" r="34" fill="none" stroke={UI.track} strokeWidth="5" />
-            <circle cx="40" cy="40" r="34" fill="none" stroke={BRAND.indigo} strokeWidth="5" strokeLinecap="round" strokeDasharray="64 150" />
-          </svg>
-        ) : (
-          <>
-            {fade && (
-              <svg viewBox="0 0 80 80" className="qr-fade-out absolute inset-[16px] size-[80px]">
-                <circle cx="40" cy="40" r="34" fill="none" stroke={UI.track} strokeWidth="5" />
-              </svg>
-            )}
-            <div className={`absolute inset-0 ${fade ? 'qr-fade-in' : ''}`}>{preview}</div>
-          </>
-        )}
-      </div>
-      <p aria-live="polite" className={`${helpClass} text-center`}>
-        {generating ? 'Generating your personal QR code' : 'Ready.'}
-      </p>
-    </div>
-  )
-}
 
 /**
  * Step 1: fixed "linkedin.com/in/" prefix, or a QR screenshot. Next is always tappable; without a valid link it shows
  * an inline error under the field (role="alert") and focuses the field instead of moving on.
  */
-export function StepLink({ url, onUrlChange, attempt, qrPreview }: Props) {
+export function StepLink({ url, onUrlChange, attempt }: Props) {
   const fileRef = useRef<HTMLInputElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
   const [busy, setBusy] = useState(false)
@@ -87,20 +43,6 @@ export function StepLink({ url, onUrlChange, attempt, qrPreview }: Props) {
   const field = linkFieldState(url, { settled, required })
   const { result } = field
   const error = pasteError ?? field.error
-
-  // The QR animation starts once a validated link has stayed unchanged for 600 ms, and runs again only when the
-  // validated link changes. A link already valid when the step opens, or the same link again after a pause in typing,
-  // shows the final state at once. (State adjusted during render.)
-  const link = field.valid && settled && result.ok ? result.url : null
-  const [lastLink, setLastLink] = useState(field.valid && result.ok ? result.url : null)
-  const [animateLink, setAnimateLink] = useState<string | null>(null)
-  if (link && link !== lastLink) {
-    setLastLink(link)
-    setAnimateLink(link)
-  } else if (!link && animateLink) {
-    setAnimateLink(null)
-  }
-  const animateBuild = link !== null && link === animateLink
 
   // Each tap on Next without a valid link moves focus to the field.
   useEffect(() => {
@@ -237,7 +179,6 @@ export function StepLink({ url, onUrlChange, attempt, qrPreview }: Props) {
           </a>
         </div>
       )}
-      {link && <QrBuild key={link} animate={animateBuild} preview={qrPreview} />}
     </div>
   )
 }

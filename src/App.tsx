@@ -7,7 +7,7 @@ import { StepBackground } from './components/steps/StepBackground'
 import { StepLink } from './components/steps/StepLink'
 import { StepReview, type SummaryRow } from './components/steps/StepReview'
 import { Welcome } from './components/steps/Welcome'
-import { buttonPrimary, buttonSecondary, stepLabel } from './components/styles'
+import { buttonPrimary, buttonSecondary, collapsible, stepLabel } from './components/styles'
 import { SIZE_PRESETS } from './config/presets'
 import { useKeyboardViewport } from './hooks/useKeyboardViewport'
 import { useStepHistory } from './hooks/useStepHistory'
@@ -15,6 +15,7 @@ import { useWallpaper } from './hooks/useWallpaper'
 import { DEFAULT_BACKGROUND, DEFAULT_BG, normalizeBackground, parseBackground, parseGradient, wallpaperTheme } from './lib/background'
 import { GRADIENT_DEFAULT } from './config/tokens'
 import { qrGate } from './lib/contrast'
+import { isCompact } from './lib/keyboard'
 import { hashFor, LAST_STEP, progressFor, PROGRESS_TOTAL, qrContent, stepComplete, viewAfterSave, type Step } from './lib/flow'
 import { normalizeLinkedIn, profileNameFrom } from './lib/linkedin'
 import { QR_MARK_SRC } from './lib/qrMark'
@@ -68,7 +69,7 @@ const isDefault = (d: SavedData) => JSON.stringify(d) === JSON.stringify(DEFAULT
 const PREVIEW_WIDTH = { background: 132, save: 124 }
 
 export default function App() {
-  useKeyboardViewport()
+  const keyboardOpen = useKeyboardViewport()
   const [detected] = useState(detectScreen)
   const [platform] = useState(detectPlatform)
   const [data, setData] = useState<SavedData>(initialData)
@@ -84,6 +85,8 @@ export default function App() {
   const scrollRef = useRef<HTMLElement>(null)
 
   const { view, direction, go, back } = useStepHistory(data)
+  // Step 2 with the keyboard open: header, title, bottom bar and preview step aside for the fields.
+  const compact = isCompact(view.step, !!view.done, keyboardOpen)
   const update = (patch: Partial<SavedData>) => setData((d) => ({ ...d, ...patch }))
 
   // Output size: always detected on a phone (screen size × pixel density). No size picker.
@@ -136,6 +139,13 @@ export default function App() {
     }
     document.querySelector<HTMLElement>('[data-step-heading]')?.focus({ preventScroll: true })
   }, [viewKey])
+
+  // Keyboard closed again on Step 2: back to the top, where the whole step fits.
+  const wasCompact = useRef(false)
+  useEffect(() => {
+    if (wasCompact.current && !compact) scrollRef.current?.scrollTo({ top: 0 })
+    wasCompact.current = compact
+  }, [compact])
 
   async function handleSave() {
     setSaveError(null)
@@ -221,16 +231,7 @@ export default function App() {
       />
     )
   } else if (step === 1) {
-    // The QR code preview on Step 1: the QR area cropped from the real rendered wallpaper (same renderer, mark and background).
-    const box = wp.result && qr ? wp.result.qrBox : null
-    screen = (
-      <StepLink
-        url={data.url}
-        onUrlChange={(url) => update({ url })}
-        attempt={linkAttempt}
-        qrPreview={box && <ContentPreview source={wp.canvas} version={wp.version} crop={{ x: box.x, y: box.y, w: box.size, h: box.size }} description="" maxHeight={112} framed={false} />}
-      />
-    )
+    screen = <StepLink url={data.url} onUrlChange={(url) => update({ url })} attempt={linkAttempt} />
   } else if (step === 2) {
     screen = (
       <StepAbout
@@ -239,6 +240,8 @@ export default function App() {
         company={data.company}
         qrOnly={data.qrOnly}
         onChange={update}
+        compact={compact}
+        previewRatio={contentCrop && contentCrop.w / contentCrop.h}
         preview={(maxHeight) => <ContentPreview source={wp.canvas} version={wp.version} crop={contentCrop} description={description} maxHeight={maxHeight} />}
       />
     )
@@ -356,31 +359,53 @@ export default function App() {
   return (
     // Full-width shell (divider and scroll area reach the screen edges); content sits in a 480 px column.
     <div className="fixed inset-x-0 flex flex-col" style={shellStyle}>
-      {/* Same label and bar on every step and on the save screen ("Final step", full bar). */}
-      <header className="mx-auto flex w-full max-w-[480px] shrink-0 flex-col gap-1.5 px-5 pt-[max(20px,calc(env(safe-area-inset-top)+8px))] pb-3.5">
-        <p className={stepLabel}>{progress.label}</p>
-        <div
-          role="progressbar"
-          aria-label="Progress"
-          aria-valuemin={0}
-          aria-valuemax={PROGRESS_TOTAL}
-          aria-valuenow={progress.now}
-          aria-valuetext={progress.final ? progress.label : undefined}
-          className="h-1 overflow-hidden rounded-[2px] bg-track"
-        >
-          <div className="h-full bg-action transition-[width] duration-200 motion-reduce:transition-none" style={{ width: `${(progress.now / PROGRESS_TOTAL) * 100}%` }} />
+      {/* Same label and bar on every step and on the save screen ("Final step", full bar). Compact (Step 2, keyboard
+          open): the label and bar collapse; a little top room stays. */}
+      <header
+        className={`mx-auto w-full max-w-[480px] shrink-0 px-5 transition-[padding] duration-150 ease-out motion-reduce:transition-none ${compact ? 'pt-[max(8px,env(safe-area-inset-top))]' : 'pt-[max(20px,calc(env(safe-area-inset-top)+8px))]'}`}
+      >
+        <div className={collapsible(compact)} inert={compact}>
+          <div className="flex min-h-0 flex-col gap-1.5 overflow-hidden pb-3.5">
+            <p className={stepLabel}>{progress.label}</p>
+            <div
+              role="progressbar"
+              aria-label="Progress"
+              aria-valuemin={0}
+              aria-valuemax={PROGRESS_TOTAL}
+              aria-valuenow={progress.now}
+              aria-valuetext={progress.final ? progress.label : undefined}
+              className="h-1 shrink-0 overflow-hidden rounded-[2px] bg-track"
+            >
+              <div className="h-full bg-action transition-[width] duration-200 motion-reduce:transition-none" style={{ width: `${(progress.now / PROGRESS_TOTAL) * 100}%` }} />
+            </div>
+          </div>
         </div>
       </header>
 
-      <main ref={scrollRef} className="min-h-0 flex-1 overflow-x-clip overflow-y-auto overscroll-contain">
+      <main
+        ref={scrollRef}
+        className="min-h-0 flex-1 overflow-x-clip overflow-y-auto overscroll-contain"
+        // Step 2: a tap on the empty background (not a field, label or control) closes the keyboard.
+        onPointerDown={
+          step === 2
+            ? (e) => {
+                if ((e.target as Element).closest('input, textarea, label, button, a, [role="switch"]')) return
+                const active = document.activeElement
+                if (active instanceof HTMLElement && active.matches('input, textarea')) active.blur()
+              }
+            : undefined
+        }
+      >
         {/* flow-root keeps a child's top margin inside, so short steps don't scroll by a few px. */}
         <div key={viewKey} className={`mx-auto flow-root min-h-full max-w-[480px] px-5 ${direction === 'back' ? 'step-back' : 'step-forward'}`}>
           {screen}
         </div>
       </main>
 
-      <footer className="shrink-0 border-t border-track bg-page">
-        <div className="mx-auto flex max-w-[480px] gap-2.5 px-5 pt-3 pb-[max(26px,env(safe-area-inset-bottom))]">{bar}</div>
+      <footer className={`shrink-0 border-t bg-page ${compact ? 'border-transparent' : 'border-track'} ${collapsible(compact)}`} inert={compact}>
+        <div className="min-h-0 overflow-hidden">
+          <div className="mx-auto flex max-w-[480px] gap-2.5 px-5 pt-3 pb-[max(26px,env(safe-area-inset-bottom))]">{bar}</div>
+        </div>
       </footer>
     </div>
   )

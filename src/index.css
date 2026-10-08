@@ -104,26 +104,6 @@ body {
   outline-offset: 2px;
 }
 
-/* ---------- Step 1: QR animation (spinner while generating, then a cross-fade to the QR code) ---------- */
-@keyframes qr-spin {
-  to { transform: rotate(360deg); }
-}
-@keyframes qr-fade-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-@keyframes qr-fade-out {
-  from { opacity: 1; }
-  to { opacity: 0; }
-}
-.qr-spinner { animation: qr-spin 1s linear infinite; }
-.qr-fade-in { animation: qr-fade-in 350ms ease-out both; }
-.qr-fade-out { animation: qr-fade-out 350ms ease-out both; }
-@media (prefers-reduced-motion: reduce) {
-  /* A static ring while generating; the fades stay (a simple fade). */
-  .qr-spinner { animation: none; }
-}
-
 /* ---------- Step transitions: short slide, none with reduced motion ---------- */
 @keyframes step-in-forward {
   from { transform: translateX(24px); opacity: 0; }

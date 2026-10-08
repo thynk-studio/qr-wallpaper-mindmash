@@ -1,0 +1,35 @@
+import { renderToStaticMarkup } from 'react-dom/server'
+import { describe, expect, it } from 'vitest'
+import { StepAbout } from './StepAbout'
+
+const render = (compact: boolean) =>
+  renderToStaticMarkup(<StepAbout name="" title="" company="" qrOnly={false} onChange={() => {}} preview={() => <canvas data-testid="preview" />} compact={compact} />)
+
+const inputTag = (html: string, id: string) => html.match(new RegExp(`<input id="${id}"[^>]*>`))?.[0] ?? ''
+
+describe('Step 2 fields', () => {
+  it('Enter key hints: Name and Job title "next", Company "done"', () => {
+    const html = render(false)
+    expect(inputTag(html, 'f-name')).toContain('enterKeyHint="next"')
+    expect(inputTag(html, 'f-title')).toContain('enterKeyHint="next"')
+    expect(inputTag(html, 'f-company')).toContain('enterKeyHint="done"')
+  })
+})
+
+describe('Step 2 compact mode (keyboard open)', () => {
+  it('keyboard closed: title and preview shown', () => {
+    const html = render(false)
+    expect(html).not.toContain('inert')
+    expect(html).toMatch(/<div class="mt-2\.5"><canvas/)
+    expect(html).toContain('grid-rows-[1fr]')
+  })
+
+  it('keyboard open: title collapsed and inert, preview hidden; switch, note and fields stay', () => {
+    const html = render(true)
+    expect(html).toMatch(/<div class="grid [^"]*grid-rows-\[0fr\] opacity-0[^"]*" inert="">/)
+    expect(html).toMatch(/<div class="hidden"><canvas/)
+    expect(html).toContain('Show QR code only')
+    expect(html).toContain('All fields are optional.')
+    for (const id of ['f-name', 'f-title', 'f-company']) expect(inputTag(html, id)).not.toBe('')
+  })
+})
