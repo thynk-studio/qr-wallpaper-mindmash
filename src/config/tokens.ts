@@ -59,7 +59,15 @@ export const UI = {
   backdrop: 'rgba(0, 0, 0, 0.6)',
 } as const
 
-/** Welcome screen (DESIGN.md §2 and §6): dark, on the default wallpaper gradient. */
+/**
+ * The Welcome screen's look, switched in one place (DESIGN.md §6). 'light': the off-white page of Steps 1 to 4, the dark
+ * logo, the bordered lime button (the default). 'dark': the earlier navy look (WELCOME_BACKGROUND, the light logo, white
+ * text, a borderless lime button, a hairline around the arrow tab). The hero card looks the same in both.
+ */
+export type WelcomeTheme = 'light' | 'dark'
+export const WELCOME_THEME: WelcomeTheme = 'light'
+
+/** Welcome screen (DESIGN.md §2 and §6). */
 export const WELCOME = {
   base: BRAND.navy,
   text: BRAND.white,
@@ -67,7 +75,18 @@ export const WELCOME = {
   muted: '#A9B6C7',
   accent: BRAND.lime,
   focus: BRAND.lime,
+  /** Hero card surface: brand blue (#3545D6), from the Figma Make design. */
+  card: BRAND.blue,
+  /** Supporting line on the card: white at 78 %. */
+  cardMuted: 'rgba(255, 255, 255, 0.78)',
 } as const
+
+/** The solid color a color at reduced opacity shows on a background (for contrast checks). */
+export function blend(hex: string, alpha: number, on: string): string {
+  const rgbOf = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16))
+  const [f, b] = [rgbOf(hex), rgbOf(on)]
+  return '#' + f.map((v, i) => Math.round(v * alpha + b[i] * (1 - alpha)).toString(16).padStart(2, '0')).join('').toUpperCase()
+}
 
 /**
  * The Welcome screen's own background (DESIGN.md §6), independent of the wallpaper gradient: navy, a soft indigo glow at
@@ -222,6 +241,12 @@ export const UI_CONTRAST_CHECKS: ContrastCheck[] = [
   { name: 'Welcome: text on navy', fg: WELCOME.text, bg: WELCOME.base, min: 4.5 },
   { name: 'Welcome: muted text on navy', fg: WELCOME.muted, bg: WELCOME.base, min: 4.5 },
   { name: 'Welcome: lime on navy', fg: WELCOME.accent, bg: WELCOME.base, min: 4.5 },
+  { name: 'Welcome card: white headline on the card', fg: BRAND.white, bg: WELCOME.card, min: 4.5 },
+  { name: 'Welcome card: supporting line (white 78 %) on the card', fg: blend(BRAND.white, 0.78, WELCOME.card), bg: WELCOME.card, min: 4.5 },
+  { name: 'Welcome card: black text on the lime tag', fg: BRAND.black, bg: BRAND.lime, min: 4.5 },
+  { name: 'Welcome light: credit line on the page', fg: UI.muted, bg: UI.page, min: 4.5 },
+  { name: 'Welcome light: notice text on its card', fg: UI.text, bg: UI.surface, min: 4.5 },
+  { name: 'Welcome light: button border (black) on the page', fg: BRAND.black, bg: UI.page, min: 3 },
 ]
 
 export const WALLPAPER_CONTRAST_CHECKS: ContrastCheck[] = [

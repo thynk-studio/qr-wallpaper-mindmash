@@ -41,6 +41,11 @@ html, body {
   line-height: normal;
 }
 
+/* The page color also behind the page (overscroll, the area around a fixed shell), never navy. */
+html {
+  background: var(--ui-page);
+}
+
 body {
   /* The app shell is fixed and scrolls inside; the page itself never scrolls. */
   overflow: hidden;
@@ -52,8 +57,8 @@ body {
   min-width: 320px;
 }
 
-/* The Welcome screen is dark: its focus outlines are lime instead of blue. */
-.welcome {
+/* The dark Welcome screen (WELCOME_THEME 'dark'): focus outlines are lime instead of blue. */
+.welcome-dark {
   --ui-focus: var(--welcome-focus);
 }
 
