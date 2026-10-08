@@ -1,5 +1,5 @@
 import mindmashLogo from '../../../assets/mindmash-logo-light.svg'
-import { BRAND_NAME, WELCOME, WELCOME_BACKGROUND } from '../../config/tokens'
+import { WELCOME, WELCOME_BACKGROUND } from '../../config/tokens'
 import { buttonPrimary } from '../styles'
 
 type Props = {
@@ -19,9 +19,8 @@ function Heart() {
 
 /**
  * Welcome (DESIGN.md §6), on its own static background (navy with indigo and lime glows, not the wallpaper gradient): the light Mindmash logo, large and centered in the free
- * space above the text (raised a little, as on Mindmash's own lock screen); at the bottom, centered: the eyebrow, the
- * headline ("CONNECTING JUST / GOT EASIER." with "got easier." in lime), the body line, the trust line, the button and
- * the credit line.
+ * space above the text (raised a little, as on Mindmash's own lock screen); at the bottom, left-aligned: the headline
+ * ("CONNECTING JUST / GOT EASIER" with "got easier" in lime), the body line, the button and the credit line.
  */
 export function Welcome({ onStart, notice }: Props) {
   return (
@@ -46,27 +45,25 @@ export function Welcome({ onStart, notice }: Props) {
         </div>
 
         {/*
-          Type: Manrope 400 / 700 / 800 only, three styles plus the button label.
-          - Caption 12/16: eyebrow (700, uppercase, 0.08em; white: the muted color measured 3.5:1 over the lime glow),
-            trust line and credit line (400, muted).
-          - Display: 800, 32/36 at 390 px wide, down to 28 at 360 (line height 1.125), balanced over two lines.
-          - Body 16/24, 400.
-          Everything centered. Spacing (px): eyebrow 16 headline 16 body 32 trust line 8 button 24 credit line.
+          Type: Manrope 400 / 700 / 800 only. Display (headline): 800, 32/36 at 390 px wide, down to 28 at 360 (line height
+          1.125), balanced over two lines. Body 16/24, 400. Caption (credit line) 12/16, 400. The button label is unchanged.
+          Left-aligned on the 24 px gutter; the button spans the content width. Spacing (px): headline 16 body 32 button
+          24 credit line.
         */}
-        <div className="relative flex flex-col items-center text-center">
-          <p className="text-[12px] leading-[16px] font-bold tracking-[0.08em] text-welcome-ink uppercase">Made for the {BRAND_NAME} community.</p>
+        <div className="relative flex flex-col text-left">
           <h1
             data-step-heading
             tabIndex={-1}
-            className="mt-4 leading-[1.125] font-extrabold text-balance text-welcome-ink uppercase outline-none"
+            className="leading-[1.125] font-extrabold text-balance text-welcome-ink uppercase outline-none"
             style={{ fontSize: 'clamp(28px, calc(28px + (100vw - 360px) * 4 / 30), 32px)' }}
           >
-            {/* Each half stays together, so it breaks as "CONNECTING JUST / GOT EASIER."; the lime span is independent of it. */}
-            <span className="whitespace-nowrap">Connecting just</span> <span className="whitespace-nowrap text-welcome-accent">got easier.</span>
+            {/* Each half stays together, so it breaks as "CONNECTING JUST / GOT EASIER"; the lime span is independent of it. */}
+            <span className="whitespace-nowrap">Connecting just</span> <span className="whitespace-nowrap text-welcome-accent">got easier</span>
           </h1>
-          <p className="mt-4 text-[16px] leading-[24px] font-normal text-balance text-welcome-ink">Your LinkedIn QR code. Right on your lock screen.</p>
-          <p className="mt-8 text-[12px] leading-[16px] font-normal text-welcome-muted">Free. No account needed.</p>
-          <button type="button" onClick={onStart} className={`${buttonPrimary} mt-2 w-full`}>
+          <p className="mt-4 text-[16px] leading-[24px] font-normal text-balance text-welcome-ink">Your LinkedIn QR code, right on your lock screen</p>
+          {/* No border here (lime fill only). The button is border-box with a fixed height and full width, so removing the
+              2 px border keeps its outer size; only the Welcome button changes. */}
+          <button type="button" onClick={onStart} className={`${buttonPrimary.replace('border-2 border-black', 'border-0')} mt-8 w-full`}>
             Create your wallpaper
           </button>
           <p className="mt-6 text-[12px] leading-[16px] font-normal text-welcome-muted">

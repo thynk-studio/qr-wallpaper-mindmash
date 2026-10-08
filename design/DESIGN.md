@@ -171,10 +171,11 @@ The QR tile radius stays as defined in `layout.ts` (10 px on a 390 px screen) so
 Top to bottom:
 0. Background: its own static background, independent of the wallpaper gradient (the approved look): `radial-gradient(130% 75% at -5% -5%, rgba(83,99,238,1) 0%, rgba(83,99,238,0.55) 25%, rgba(83,99,238,0.2) 50%, rgba(83,99,238,0) 78%), radial-gradient(100% 65% at 115% 62%, rgba(194,248,75,0.6) 0%, rgba(194,248,75,0.34) 28%, rgba(194,248,75,0.12) 55%, rgba(194,248,75,0) 80%), #0E1A27`: navy, a soft indigo glow at the top left, a soft lime glow at the right edge. Token `WELCOME_BACKGROUND`. The logo, headline and button sit on it. Text stays white and must reach 4.5:1 over the gradient everywhere it sits.
 1. Mindmash logo, light version (see "Logo files" below), centered horizontally, large: about 270px wide on a 390px phone (roughly two thirds of the screen width, as on Mindmash's own lock screen). It sits vertically centered in the free space between the top of the screen and the text block. No decoration around it: no circles, no shapes.
-2. Label above the headline: "Connect more. Search less." (12px, 700, uppercase, letter spacing 0.1em, neutral/muted), left aligned.
-3. Headline in Display style, three lines, left aligned: "Your LinkedIn." / "Right on your" / "Lock screen." The third line in lime. Never wraps, shrinks on very narrow screens (as today).
-4. Primary button (leaf shape, section 5): "Get your wallpaper"
-5. Footer: one centered line, "Made with [heart] by THYNK Studio", 12px, 500, neutral/muted. The heart is a small solid lime `#C2F84B` SVG heart, about the height of the text, with an accessible name ("love"). No logo, no link.
+2. Headline (Display: Manrope 800, uppercase, 32/36 at 390px wide, down to 28 at 360): "Connecting just got easier", no full stop, with "got easier" in lime. Breaks as "CONNECTING JUST / GOT EASIER", left aligned.
+3. Body (16/24, 400, white): "Your LinkedIn QR code, right on your lock screen", left aligned.
+4. Primary button (leaf shape, section 5): "Create your wallpaper". On this screen without the black border (lime fill only), same size.
+5. Credit line (Caption 12/16, 400, neutral/muted, left aligned): "Made with [heart] by THYNK Studio".
+Text left-aligned on the 24px gutter; spacing headline 16, body 32, button 24, credit line, then 24 plus the safe area. Content max 480px. The heart is a small solid lime `#C2F84B` SVG heart, about the height of the text, with an accessible name ("love"). No logo, no link.
 
 ### Logo files
 Supplied:
