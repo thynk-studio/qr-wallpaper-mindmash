@@ -65,8 +65,8 @@ export const META_LINE_HEIGHT = 1.35
 /** Tightest title/company line height when the stack has to compress (the name's stays as designed). */
 export const META_LINE_HEIGHT_MIN = 1.12
 
-/** "SCAN TO CONNECT.": 800 uppercase, letter spacing 0.02em, sized so its letters span exactly the visible QR modules. */
-export const QR_LABEL = 'SCAN TO CONNECT.'
+/** "LET'S CONNECT!": 800 uppercase, letter spacing 0.02em, sized so its letters span exactly the visible QR modules. */
+export const QR_LABEL = 'LET’S CONNECT!'
 export const LABEL_TRACKING = 0.02
 
 /**
@@ -77,7 +77,7 @@ export const LABEL_TRACKING = 0.02
 export const SPACE = 0.0226
 /** Name → title/company (title and company are one paragraph, separated by line spacing only). */
 export const GAP_NAME_TO_META = 1
-/** Text → QR area, and QR area → "SCAN TO CONNECT.". */
+/** Text → QR area, and QR area → "LET'S CONNECT!". */
 export const GAP_TO_QR = 2
 export const GAP_QR_TO_LABEL = 2
 

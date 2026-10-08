@@ -61,8 +61,8 @@ export function StepReview({ preview, overlay, onOverlayChange, rows, onEdit, no
               <span className="text-[15px] font-semibold">{r.label}</span>
               <span className={`${helpClass} truncate`}>{r.value}</span>
             </span>
-            <button type="button" className={textAction} onClick={() => onEdit(r.step)}>
-              Edit<span className="sr-only"> {r.label}</span>
+            <button type="button" className={textAction} aria-label={`Edit ${r.label}`} onClick={() => onEdit(r.step)}>
+              Edit
             </button>
           </li>
         ))}

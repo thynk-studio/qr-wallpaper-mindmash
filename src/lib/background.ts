@@ -171,7 +171,7 @@ export function gradientAt(g: Gradient, x: number, y: number, W: number, H: numb
 export type WallpaperTheme = {
   /** Name, title, company and the QR modules. */
   text: string
-  /** "SCAN TO CONNECT." */
+  /** "LET'S CONNECT!" */
   label: string
   /** Light background: black text and modules. */
   light: boolean
@@ -185,7 +185,7 @@ const worst = (fg: string, behind: string[]) => Math.min(...behind.map((c) => co
  * Colors on a background (DESIGN.md §7, "Text, card and label colors"), from the colors actually behind the content:
  * - Text and QR modules: white or black, whichever has the higher WORST-case contrast against `content`
  *   (the pixels behind the text lines and the whole QR area including its quiet zone).
- * - "SCAN TO CONNECT.": lime if lime reaches 4.5:1 against every pixel behind it (`label`), otherwise the text color.
+ * - "LET'S CONNECT!": lime if lime reaches 4.5:1 against every pixel behind it (`label`), otherwise the text color.
  */
 export function themeFor(content: string[], label: string[] = content): WallpaperTheme {
   const white = worst(WALLPAPER.textLight, content)

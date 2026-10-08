@@ -77,7 +77,7 @@ function LimitedField({ id, label, value, max, placeholder, autoComplete, onChan
  * wallpaper is just the QR code and its label), each with a character limit. With "Show QR code only" on, the fields
  * are hidden (they keep their text) and the wallpaper leaves the text out; only the switch and a larger preview remain. Below them a live preview of the content,
  * as large as fits: like the Step 3 preview, it takes the height left in the scroll area once everything else is placed,
- * so the whole card (with "SCAN TO CONNECT.") stays visible above the bottom bar, down to PREVIEW_MIN_HEIGHT.
+ * so the whole card (with "LET'S CONNECT!") stays visible above the bottom bar, down to PREVIEW_MIN_HEIGHT.
  */
 export function StepAbout({ name, title, company, qrOnly, onChange, preview }: Props) {
   const rootRef = useRef<HTMLDivElement>(null)

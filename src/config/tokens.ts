@@ -9,10 +9,10 @@
 /* ---------- Brand ---------- */
 
 /**
- * The brand name in running text. Defined once so it can be changed later: the spelling in running text is pending
- * confirmation (the logo lockup itself reads "Mindmash").
+ * The brand name in running text. Defined once so it can be changed later. "Mindmash" matches the logo lockup; the
+ * spelling in running text is not confirmed yet.
  */
-export const BRAND_NAME = 'MindMash'
+export const BRAND_NAME = 'Mindmash'
 
 export const BRAND = {
   navy: '#0E1A27',
@@ -113,7 +113,7 @@ export const WALLPAPER = {
   /** Name, title, company and QR modules: white or black, whichever has the higher worst-case contrast. */
   textLight: BRAND.white,
   textDark: BRAND.black,
-  /** "SCAN TO CONNECT." where lime reaches 4.5:1, otherwise the text color. */
+  /** "LET'S CONNECT!" where lime reaches 4.5:1, otherwise the text color. */
   label: BRAND.lime,
 } as const
 

@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { HexColorPicker } from 'react-colorful'
-import { BRAND, BRAND_NAME, GRADIENT_STYLES, WALLPAPER_PRESETS } from '../../config/tokens'
+import { BRAND, BRAND_NAME, GRADIENT_STYLES, GRADIENT_STYLE_NAMES, WALLPAPER_PRESETS } from '../../config/tokens'
 import { backgroundValue, parseBackground, swatchCss, type Gradient } from '../../lib/background'
 import { normalizeHex } from '../../lib/contrast'
 import { cardClass, focusRing, helpClass, stepTitle } from '../styles'
@@ -171,7 +171,7 @@ export function StepBackground({ value, gradient, onChange, onGradientChange, qr
       </div>
       {qrGate !== 'ok' && (
         <p role="status" className="-mt-1.5 text-center text-[12px] leading-[1.5] font-medium text-danger">
-          Low contrast. The QR code may not scan.
+          This background makes the QR hard to scan. Try a lighter or darker color.
         </p>
       )}
 
@@ -232,14 +232,14 @@ export function StepBackground({ value, gradient, onChange, onGradientChange, qr
               <span className={smallLabel}>Style</span>
               {/* 44 px square tiles (each named for screen readers), spread across the full width. */}
               <div role="group" aria-label="Gradient style" className="flex justify-between">
-                {GRADIENT_STYLES.map((st, i) => {
+                {GRADIENT_STYLES.map((st) => {
                   const on = gradient.style === st
                   return (
                     <button
                       key={st}
                       type="button"
                       aria-pressed={on}
-                      aria-label={`Gradient style ${i + 1}`}
+                      aria-label={`Gradient style ${GRADIENT_STYLE_NAMES[st]}`}
                       onClick={() => applyGradient({ ...gradient, style: st })}
                       className={`size-11 rounded-[10px] ${focusRing}`}
                     >

@@ -243,7 +243,7 @@ function inkSpan(fontString: string, letterSpacing: string, text: string, size: 
 }
 
 /**
- * "SCAN TO CONNECT.": 800 uppercase, slight letter spacing, sized so its visible letters span exactly the visible QR
+ * "LET'S CONNECT!": 800 uppercase, slight letter spacing, sized so its visible letters span exactly the visible QR
  * modules (`modulesWidth`, without the quiet zone): left and right edges line up with the outer edges of the corner
  * squares, and its middle is the QR code's center line. Measured from pixels (see inkSpan), so it's exact in every
  * browser.

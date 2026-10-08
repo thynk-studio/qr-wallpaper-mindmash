@@ -154,11 +154,10 @@ export function StepLink({ url, onUrlChange, attempt }: Props) {
         {busy ? 'Reading QR code…' : 'Add QR screenshot'}
       </button>
       <div className="-mt-1.5 flex flex-col gap-1">
-        <p className={helpClass}>No link at hand? Add a screenshot of your LinkedIn QR code. The app only reads your link from it.</p>
-        <p className={helpClass}>Open your QR code in the LinkedIn app, take a screenshot, and add it here.</p>
+        <p className={helpClass}>No link at hand? Take a screenshot of your LinkedIn QR code and add it here.</p>
         {/* True: decodeQr.ts reads the image in the browser (local object URL, canvas, jsQR), nothing is sent anywhere, and
             only the decoded link is kept; the wallpaper never draws the screenshot. */}
-        <p className={helpClass}>The screenshot is read on your device. It is never uploaded and does not appear on your wallpaper.</p>
+        <p className={helpClass}>It is read on your device, never uploaded, and does not appear on your wallpaper.</p>
       </div>
       {uploadStatus && (
         <p role={uploadStatus.kind === 'error' ? 'alert' : 'status'} className={`text-[14px] font-medium ${uploadStatus.kind === 'error' ? 'text-danger' : 'text-ink'}`}>
