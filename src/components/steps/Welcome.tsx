@@ -20,7 +20,7 @@ function Heart() {
 /**
  * Welcome (DESIGN.md §6), on its own static background (navy with indigo and lime glows, not the wallpaper gradient): the light Mindmash logo, large and centered in the free
  * space above the text (raised a little, as on Mindmash's own lock screen); at the bottom, left-aligned: the headline
- * ("CONNECTING JUST / GOT EASIER" with "got easier" in lime), the body line, the button and the credit line.
+ * ("GOOD TALKS DESERVE A FOLLOW-UP" with "a follow-up" in lime), the body line, the button and the credit line.
  */
 export function Welcome({ onStart, notice }: Props) {
   return (
@@ -57,10 +57,12 @@ export function Welcome({ onStart, notice }: Props) {
             className="leading-[1.125] font-extrabold text-balance text-welcome-ink uppercase outline-none"
             style={{ fontSize: 'clamp(28px, calc(28px + (100vw - 360px) * 4 / 30), 32px)' }}
           >
-            {/* Each half stays together, so it breaks as "CONNECTING JUST / GOT EASIER"; the lime span is independent of it. */}
-            <span className="whitespace-nowrap">Connecting just</span> <span className="whitespace-nowrap text-welcome-accent">got easier</span>
+            {/* "a follow-up" in lime always on its own last line (never split at its hyphen); the rest is balanced. */}
+            Good talks deserve
+            <br />
+            <span className="whitespace-nowrap text-welcome-accent">a follow-up</span>
           </h1>
-          <p className="mt-4 text-[16px] leading-[24px] font-normal text-balance text-welcome-ink">Your LinkedIn QR code, right on your lock screen</p>
+          <p className="mt-4 text-[16px] leading-[24px] font-normal text-balance text-welcome-ink">Your LinkedIn QR code on your lock screen makes it one scan.</p>
           {/* No border here (lime fill only). The button is border-box with a fixed height and full width, so removing the
               2 px border keeps its outer size; only the Welcome button changes. */}
           <button type="button" onClick={onStart} className={`${buttonPrimary.replace('border-2 border-black', 'border-0')} mt-8 w-full`}>
