@@ -57,8 +57,10 @@ export function Welcome({ onStart, notice }: Props) {
             className="leading-[1.125] font-extrabold text-balance text-welcome-ink uppercase outline-none"
             style={{ fontSize: 'clamp(28px, calc(28px + (100vw - 360px) * 4 / 30), 32px)' }}
           >
-            {/* Always three lines: "GOOD TALKS / DESERVE / A FOLLOW-UP", the last one in lime. */}
-            Good talks
+            {/* Always four lines: "GOOD / TALKS / DESERVE / A FOLLOW-UP", the last one in lime. */}
+            Good
+            <br />
+            talks
             <br />
             deserve
             <br />
