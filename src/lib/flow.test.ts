@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { hashFor, isComplete, parseHash, qrContent, resolveStep, resolveView, stepComplete, type FlowData } from './flow'
+import { hashFor, isComplete, LAST_STEP, parseHash, progressFor, PROGRESS_TOTAL, qrContent, resolveStep, resolveView, stepComplete, viewAfterSave, type FlowData } from './flow'
 
 const empty: FlowData = { url: '', name: '', title: '', company: '', bg: '#000000' }
 const withLink = { ...empty, url: 'jane-doe' }
@@ -56,5 +56,20 @@ describe('Step 1 needs a plausible profile name (isPlausibleProfileSlug)', () =>
   ])('%j → complete: %s', (url, ok) => {
     expect(stepComplete(1, { ...empty, url })).toBe(ok)
     expect(qrContent({ url }) !== null).toBe(ok)
+  })
+})
+
+describe('progress label and bar', () => {
+  it('Steps 1 to 4 are "Step n of 5", the bar at n/5', () => {
+    expect(LAST_STEP).toBe(4)
+    expect(PROGRESS_TOTAL).toBe(5)
+    for (const step of [1, 2, 3, 4] as const) expect(progressFor({ step })).toEqual({ now: step, label: `Step ${step} of 5`, final: false })
+    expect(progressFor({ step: 3, editing: true })).toEqual({ now: 3, label: 'Step 3 of 5', final: false })
+  })
+  it('the save screen is "Final step" with a full bar; its hash and view stay as they were', () => {
+    expect(progressFor(viewAfterSave())).toEqual({ now: 5, label: 'Final step', final: true })
+    expect(viewAfterSave()).toEqual({ step: 4, done: true })
+    expect(hashFor(viewAfterSave())).toBe('#done')
+    expect(parseHash('#done')).toEqual({ step: 4, done: true })
   })
 })

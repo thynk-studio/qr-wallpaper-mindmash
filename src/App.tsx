@@ -15,7 +15,7 @@ import { useWallpaper } from './hooks/useWallpaper'
 import { DEFAULT_BACKGROUND, DEFAULT_BG, normalizeBackground, parseBackground, parseGradient, wallpaperTheme } from './lib/background'
 import { GRADIENT_DEFAULT } from './config/tokens'
 import { qrGate } from './lib/contrast'
-import { hashFor, LAST_STEP, qrContent, stepComplete, viewAfterSave, type Step } from './lib/flow'
+import { hashFor, LAST_STEP, progressFor, PROGRESS_TOTAL, qrContent, stepComplete, viewAfterSave, type Step } from './lib/flow'
 import { normalizeLinkedIn, profileNameFrom } from './lib/linkedin'
 import { QR_MARK_SRC } from './lib/qrMark'
 import { detectPlatform, detectScreen, guessPreset, isPlausiblePhone } from './lib/screenSize'
@@ -72,7 +72,6 @@ export default function App() {
   const [detected] = useState(detectScreen)
   const [platform] = useState(detectPlatform)
   const [data, setData] = useState<SavedData>(initialData)
-  const [showOverlay, setShowOverlay] = useState(true)
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState<string | null>(null)
   // How the last save ended ('shared', 'downloaded' or 'cancelled'); the post-save screen adapts to it.
@@ -261,9 +260,8 @@ export default function App() {
   } else {
     screen = (
       <StepReview
-        preview={phone(PREVIEW_WIDTH.save, { overlay: showOverlay, guides: showOverlay })}
-        overlay={showOverlay}
-        onOverlayChange={setShowOverlay}
+        // The lock screen (date, clock, buttons) is always shown; no guides.
+        preview={phone(PREVIEW_WIDTH.save, { overlay: true })}
         rows={rows}
         onEdit={(s) => go({ step: s, editing: true })}
         notice={
@@ -341,7 +339,7 @@ export default function App() {
     )
   }
 
-  const shownStep = Math.min(step, LAST_STEP)
+  const progress = progressFor(view)
   const shellStyle = { top: 'var(--app-top, 0px)', height: 'var(--app-h, 100dvh)' }
 
   // Welcome is a full screen of its own: no progress bar, no bottom bar.
@@ -358,18 +356,25 @@ export default function App() {
   return (
     // Full-width shell (divider and scroll area reach the screen edges); content sits in a 480 px column.
     <div className="fixed inset-x-0 flex flex-col" style={shellStyle}>
-      {!view.done && (
-        <header className="mx-auto flex w-full max-w-[480px] shrink-0 flex-col gap-1.5 px-5 pt-[max(20px,calc(env(safe-area-inset-top)+8px))] pb-3.5">
-          <p className={stepLabel}>{`Step ${shownStep} of ${LAST_STEP}`}</p>
-          <div role="progressbar" aria-label="Progress" aria-valuemin={0} aria-valuemax={LAST_STEP} aria-valuenow={shownStep} className="h-1 overflow-hidden rounded-[2px] bg-track">
-            <div className="h-full bg-action transition-[width] duration-200 motion-reduce:transition-none" style={{ width: `${(shownStep / LAST_STEP) * 100}%` }} />
-          </div>
-        </header>
-      )}
+      {/* Same label and bar on every step and on the save screen ("Final step", full bar). */}
+      <header className="mx-auto flex w-full max-w-[480px] shrink-0 flex-col gap-1.5 px-5 pt-[max(20px,calc(env(safe-area-inset-top)+8px))] pb-3.5">
+        <p className={stepLabel}>{progress.label}</p>
+        <div
+          role="progressbar"
+          aria-label="Progress"
+          aria-valuemin={0}
+          aria-valuemax={PROGRESS_TOTAL}
+          aria-valuenow={progress.now}
+          aria-valuetext={progress.final ? progress.label : undefined}
+          className="h-1 overflow-hidden rounded-[2px] bg-track"
+        >
+          <div className="h-full bg-action transition-[width] duration-200 motion-reduce:transition-none" style={{ width: `${(progress.now / PROGRESS_TOTAL) * 100}%` }} />
+        </div>
+      </header>
 
       <main ref={scrollRef} className="min-h-0 flex-1 overflow-x-clip overflow-y-auto overscroll-contain">
         {/* flow-root keeps a child's top margin inside, so short steps don't scroll by a few px. */}
-        <div key={viewKey} className={`mx-auto flow-root min-h-full max-w-[480px] px-5 ${view.done ? 'pt-6' : ''} ${direction === 'back' ? 'step-back' : 'step-forward'}`}>
+        <div key={viewKey} className={`mx-auto flow-root min-h-full max-w-[480px] px-5 ${direction === 'back' ? 'step-back' : 'step-forward'}`}>
           {screen}
         </div>
       </main>

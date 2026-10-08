@@ -43,6 +43,11 @@ export function resolveStep(requested: Step, d: FlowData): Step {
  */
 export const viewAfterSave = (): View => ({ step: LAST_STEP, done: true })
 
+/** The progress bar counts the save screen as a fifth, final state: Steps 1 to 4 are "Step n of 5", then "Final step". */
+export const PROGRESS_TOTAL = LAST_STEP + 1
+export const progressFor = (v: View): { now: number; label: string; final: boolean } =>
+  v.done ? { now: PROGRESS_TOTAL, label: 'Final step', final: true } : { now: v.step, label: `Step ${v.step} of ${PROGRESS_TOTAL}`, final: false }
+
 export const hashFor = (v: View) => (v.step === 0 ? '#' : v.done ? '#done' : `#step-${v.step}`)
 
 /** Reads a view from a URL hash (used on first load and when history.state is missing). */

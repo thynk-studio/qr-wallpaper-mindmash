@@ -1,12 +1,11 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { buttonDanger, buttonSecondary, cardClass, focusRing, helpClass, stepTitle, textAction } from '../styles'
+import { buttonDanger, buttonSecondary, cardClass, focusRing, helpClass, introClass, stepTitle, textAction } from '../styles'
 
 export type SummaryRow = { label: string; step: 1 | 2 | 3; /** The current value, shown under the label (only where given). */ value?: string }
 
 type Props = {
+  /** The phone preview, always with the lock screen (date, clock, buttons). */
   preview: ReactNode
-  overlay: boolean
-  onOverlayChange: (value: boolean) => void
   rows: SummaryRow[]
   onEdit: (step: 1 | 2 | 3) => void
   notice: ReactNode
@@ -16,10 +15,10 @@ type Props = {
 }
 
 /**
- * Step 4: preview with overlay toggle, three EDIT rows, the privacy line and "Delete my data" (with a confirmation).
+ * Step 4: headline and tagline, the lock screen preview, three EDIT rows, the privacy line and "Delete my data" (with a confirmation).
  * The privacy line is true: everything entered is kept in this browser's local storage (checked in source and build).
  */
-export function StepReview({ preview, overlay, onOverlayChange, rows, onEdit, notice, error, storageNote, onDelete }: Props) {
+export function StepReview({ preview, rows, onEdit, notice, error, storageNote, onDelete }: Props) {
   const [confirming, setConfirming] = useState(false)
   const keepRef = useRef<HTMLButtonElement>(null)
   // The confirmation opens with focus on "Keep", the safe choice.
@@ -30,28 +29,11 @@ export function StepReview({ preview, overlay, onOverlayChange, rows, onEdit, no
   return (
     <div className="flex flex-col gap-3 pb-6">
       <h1 data-step-heading tabIndex={-1} className={stepTitle}>
-        Save and set your wallpaper
+        One last check and you’re done
       </h1>
+      <p className={`${introClass} -mt-1.5`}>Check the preview and edit if necessary before you save it to your phone</p>
       <div className="flex justify-center py-0.5">{preview}</div>
 
-      <div className="flex min-h-11 items-center justify-between gap-3">
-        <span id="overlay-label" className="text-[14px] font-semibold">
-          Preview lock screen
-        </span>
-        <button
-          type="button"
-          role="switch"
-          aria-checked={overlay}
-          aria-labelledby="overlay-label"
-          onClick={() => onOverlayChange(!overlay)}
-          className={`relative h-7 w-12 shrink-0 rounded-pill transition-colors ${overlay ? 'bg-action' : 'bg-chip-line'} ${focusRing}`}
-        >
-          <span
-            aria-hidden="true"
-            className={`absolute top-[3px] size-[22px] rounded-full transition-[left] ${overlay ? 'left-[23px] bg-white' : 'left-[3px] bg-ink'}`}
-          />
-        </button>
-      </div>
       {notice}
 
       <ul className={`${cardClass} overflow-hidden`}>
