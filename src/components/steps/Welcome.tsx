@@ -22,26 +22,33 @@ function Heart() {
 }
 
 /**
- * Gap between the bottom of the logo and the card's top edge. The lime badge reaches 1.35rem (21.6 px) into it, so the
- * minimum is 46 px (not 40): at least 24 px stay between the badge and the logo on every screen.
+ * Gap between the bottom of the logo and the card's top edge. The lime badge reaches 1.15rem (18.4 px) into it, so the
+ * minimum is 43 px (not 40): at least 24 px stay between the badge and the logo on every screen.
  */
-const LOGO_TO_CARD = 'clamp(46px, 6.5vh, 56px)'
+const LOGO_TO_CARD = 'clamp(43px, 6.5vh, 56px)'
 /**
  * Top margin of the lime tag, so the visible gap between the capitals of line 2 and the capitals inside the tag equals
  * the gap between lines 1 and 2 (measured at 390 px wide, see DESIGN.md §6).
  */
 const TAG_MARGIN_TOP = '0'
+/** Tag inset (in the h1's em): the side bearings of the G/D and the S, so the lime edges meet the letters' ink. */
+const TAG_INSET_LEFT = 0.074
+const TAG_INSET_RIGHT = 0.042
+/** Tag font size relative to the headline. */
+const TAG_FONT = 0.88
 
 /**
  * The hero card (from the Figma Make design): brand blue with a ring pattern in the top right, the headline
  * "GOOD TALKS / DESERVE / A FOLLOW-UP" (the last line a lime tag), the supporting line, an empty lime badge on the top
- * edge and a black arrow tab on the bottom edge (with a hairline, so its lower part stays visible on the navy page).
- * Looks the same in both themes.
+ * edge and a black arrow tab of the same size on the bottom edge (with a hairline, so its lower part stays visible on
+ * the navy page). Tag alignment rule: the h1 is only as wide as "GOOD TALKS" (its widest line); the tag fills exactly
+ * that width without adding to it (width 0, min-width 100 %), so the lime runs from the ink edge of the G and D to the
+ * ink edge of the S, with the tag text centered inside. Looks the same in both themes.
  */
 function HeroCard() {
   return (
     <div
-      className="relative isolate rounded-[2.5rem_0_2.5rem_0] px-6 pt-[5.15rem] pb-[4.25rem] shadow-[0_1.75rem_5rem_rgba(0,0,0,0.22)] min-[480px]:px-9 min-[480px]:pb-[4.75rem] [@media(min-height:600px)_and_(max-height:759px)]:pt-[3.75rem] [@media(min-height:600px)_and_(max-height:759px)]:pb-[3rem] [@media(max-height:599px)]:pt-[3.25rem] [@media(max-height:599px)]:pb-[2.6rem]"
+      className="relative isolate rounded-[2.5rem_0_2.5rem_0] px-6 pt-[4.5rem] pb-[4.25rem] shadow-[0_1.75rem_5rem_rgba(0,0,0,0.22)] min-[480px]:px-9 min-[480px]:pb-[4.75rem] [@media(min-height:600px)_and_(max-height:759px)]:pt-[3.75rem] [@media(min-height:600px)_and_(max-height:759px)]:pb-[3rem] [@media(max-height:599px)]:pt-[3.25rem] [@media(max-height:599px)]:pb-[2.75rem]"
       style={{ background: WELCOME.card }}
     >
       {/* Pattern: one ring with two soft indigo halos, clipped to the card. */}
@@ -55,31 +62,34 @@ function HeroCard() {
       <h1
         data-step-heading
         tabIndex={-1}
-        className="relative font-bold text-white uppercase outline-none"
+        className="relative w-fit font-bold text-white uppercase outline-none"
         style={{ fontSize: 'clamp(2.15rem, 10.8vw, 3.5rem)', letterSpacing: 'normal', lineHeight: 1 }}
       >
-        <span className="block">Good talks</span>
-        <span className="block">deserve</span>
+        <span className="block whitespace-nowrap">Good talks</span>
+        <span className="block whitespace-nowrap">deserve</span>
         <span
-          className="block w-fit font-extrabold whitespace-nowrap text-black"
+          className="block text-center font-extrabold whitespace-nowrap text-black"
           style={{
+            width: 0,
+            minWidth: `calc(100% - ${TAG_INSET_LEFT + TAG_INSET_RIGHT}em / ${TAG_FONT})`,
+            marginLeft: `calc(${TAG_INSET_LEFT}em / ${TAG_FONT})`,
             background: BRAND.lime,
-            fontSize: '0.88em',
-            padding: '0.03em 0.16em 0.09em',
+            fontSize: `${TAG_FONT}em`,
+            padding: '0.03em 0 0.09em',
             borderRadius: '0 0.28em 0.28em 0',
-            transform: 'translateX(-0.16em) rotate(-0.5deg)',
+            transform: 'rotate(-0.5deg)',
             marginTop: TAG_MARGIN_TOP,
           }}
         >
           a follow-up
         </span>
       </h1>
-      <p className="relative mt-5 max-w-[19rem] text-left text-[0.88rem] leading-[1.5] font-normal text-balance" style={{ color: WELCOME.cardMuted }}>
+      <p className="relative mt-5 text-left text-[1rem] leading-[1.5] font-bold text-balance [@media(max-height:599px)]:mt-4 [@media(max-height:599px)]:text-[0.875rem] [@media(max-height:599px)]:leading-[1.4]" style={{ color: WELCOME.cardText }}>
         Your LinkedIn QR code on your lock screen makes it one scan
       </p>
 
-      {/* Lime badge on the top edge: an empty shape (decorative). */}
-      <div aria-hidden="true" className="absolute -top-[1.35rem] right-5 size-[4.5rem] rounded-[1.4rem_1.4rem_0_1.4rem]" style={{ background: BRAND.lime }} />
+      {/* Lime badge on the top edge: an empty shape (decorative), the same size as the arrow tab. */}
+      <div aria-hidden="true" className="absolute -top-[1.15rem] right-5 size-[3.6rem] rounded-[1.15rem_1.15rem_0_1.15rem]" style={{ background: BRAND.lime }} />
 
       {/* Arrow tab on the bottom edge (decorative, not a control). */}
       <div
@@ -99,8 +109,8 @@ function HeroCard() {
  * Welcome (DESIGN.md §6). Top to bottom: the notice area, the logo (128 px, centered), the hero card, free space, the
  * button "Create your wallpaper" and the credit line, both anchored at the bottom. WELCOME_THEME (tokens.ts) picks the
  * look: 'dark' (default): the navy WELCOME_BACKGROUND, the light logo, a borderless lime button, the muted credit line.
- * 'light': the off-white page of Steps 1 to 4, the dark logo, the bordered lime button. Short screens (under 760 px tall) get less card padding first; very short ones (under 600 px) a 112 px logo
- * and a little less card padding again, so everything fits without scrolling down to 320 × 568.
+ * 'light': the off-white page of Steps 1 to 4, the dark logo, the bordered lime button. Short screens (under 760 px tall) get less card padding first; very short ones (under 600 px) less padding
+ * again, then a 112 px logo, then a smaller supporting line, so everything fits without scrolling down to 320 × 568.
  */
 export function Welcome({ onStart, notice, theme = WELCOME_THEME }: Props) {
   const dark = theme === 'dark'

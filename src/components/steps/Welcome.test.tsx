@@ -37,10 +37,20 @@ describe('Welcome hero card', () => {
     expect(dark).toContain('welcome-dark')
   })
 
+  it('the h1 is only as wide as its widest white line; the lime tag fills that width without widening it', () => {
+    const html = render()
+    expect(html).toMatch(/<h1[^>]*class="relative w-fit /)
+    const tag = html.match(/<span class="block text-center[^"]*" style="([^"]*)">a follow-up<\/span>/)?.[1] ?? ''
+    expect(tag).toContain('width:0')
+    expect(tag).toMatch(/min-width:calc\(100% - /)
+    expect(tag).not.toContain('translateX')
+  })
+
   it('the lime badge is an empty, decorative shape; the arrow tab is decorative and always has its hairline', () => {
     for (const theme of ['dark', 'light'] as const) {
       const html = render(theme)
-      expect(html).toMatch(/<div aria-hidden="true" class="absolute -top-\[1\.35rem\][^"]*" style="background:#C2F84B"><\/div>/)
+      // Empty, and the same 3.6rem square as the arrow tab, mirrored on the top edge.
+      expect(html).toMatch(/<div aria-hidden="true" class="absolute -top-\[1\.15rem\] right-5 size-\[3\.6rem\][^"]*" style="background:#C2F84B"><\/div>/)
       expect(html).not.toContain('<img src="/assets/mindmash-robot')
       expect(html).toMatch(/<div aria-hidden="true" class="pointer-events-none absolute right-5 -bottom-\[1\.15rem\][^"]*" style="outline:1px solid rgba\(255, 255, 255, 0\.15\)"><svg/)
     }

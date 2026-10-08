@@ -77,8 +77,8 @@ export const WELCOME = {
   focus: BRAND.lime,
   /** Hero card surface: brand blue (#3545D6), from the Figma Make design. */
   card: BRAND.blue,
-  /** Supporting line on the card: white at 78 %. */
-  cardMuted: 'rgba(255, 255, 255, 0.78)',
+  /** Supporting line on the card: white at 92 % (16 px, 700). */
+  cardText: 'rgba(255, 255, 255, 0.92)',
 } as const
 
 /** The solid color a color at reduced opacity shows on a background (for contrast checks). */
@@ -242,7 +242,7 @@ export const UI_CONTRAST_CHECKS: ContrastCheck[] = [
   { name: 'Welcome: muted text on navy', fg: WELCOME.muted, bg: WELCOME.base, min: 4.5 },
   { name: 'Welcome: lime on navy', fg: WELCOME.accent, bg: WELCOME.base, min: 4.5 },
   { name: 'Welcome card: white headline on the card', fg: BRAND.white, bg: WELCOME.card, min: 4.5 },
-  { name: 'Welcome card: supporting line (white 78 %) on the card', fg: blend(BRAND.white, 0.78, WELCOME.card), bg: WELCOME.card, min: 4.5 },
+  { name: 'Welcome card: supporting line (white 92 %) on the card', fg: blend(BRAND.white, 0.92, WELCOME.card), bg: WELCOME.card, min: 4.5 },
   { name: 'Welcome card: black text on the lime tag', fg: BRAND.black, bg: BRAND.lime, min: 4.5 },
   { name: 'Welcome light: credit line on the page', fg: UI.muted, bg: UI.page, min: 4.5 },
   { name: 'Welcome light: notice text on its card', fg: UI.text, bg: UI.surface, min: 4.5 },
