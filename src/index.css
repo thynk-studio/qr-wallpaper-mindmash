@@ -99,6 +99,26 @@ body {
   outline-offset: 2px;
 }
 
+/* ---------- Step 1: QR build animation (ring draws, then the QR code fades in; about 1.2 s) ---------- */
+@keyframes qr-build-ring {
+  from { stroke-dashoffset: var(--ring-c); }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes qr-build-reveal {
+  from { opacity: 0; transform: scale(0.94); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes qr-build-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.qr-build-ring { animation: qr-build-ring 900ms ease-in-out both; }
+.qr-build-reveal { animation: qr-build-reveal 300ms ease-out both; }
+@media (prefers-reduced-motion: reduce) {
+  .qr-build-ring { animation: none; }
+  .qr-build-reveal { animation: qr-build-fade 200ms ease-out both; }
+}
+
 /* ---------- Step transitions: short slide, none with reduced motion ---------- */
 @keyframes step-in-forward {
   from { transform: translateX(24px); opacity: 0; }

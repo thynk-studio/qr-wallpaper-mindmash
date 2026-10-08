@@ -41,7 +41,17 @@ function checkHandle(handle: string): LinkedInResult {
 export function normalizeLinkedIn(raw: string): LinkedInResult {
   const input = raw.trim()
   if (!input) return fail('empty')
-  if (!looksLikeLink(input)) return checkHandle(input.replace(/^@/, ''))
+  if (!looksLikeLink(input)) {
+    let handle = input.replace(/^@/, '')
+    // A typed percent-encoded name ("m%C3%BCller-anna"), decoded as for pasted links.
+    if (handle.includes('%'))
+      try {
+        handle = decodeURIComponent(handle)
+      } catch {
+        // Broken escape: check it as typed.
+      }
+    return checkHandle(handle)
+  }
 
   // "in/yourname" or "/in/yourname": the part of a link without the host.
   const pathOnly = input.match(/^\/?in\/(.*)$/i)
@@ -81,3 +91,19 @@ export function cleanProfileInput(raw: string): { value: string; result: LinkedI
 
 /** For saved values: a full link becomes the handle, anything else is kept. */
 export const profileNameFrom = (raw: string) => cleanProfileInput(raw).value
+
+/** Letters and numbers in any script (with their marks), hyphen, underscore, or a percent-encoded byte (%C3). */
+const PLAUSIBLE_SLUG = /^(?:[\p{L}\p{M}\p{N}_-]|%[0-9A-Fa-f]{2})+$/u
+export const SLUG_MIN = 3
+export const SLUG_MAX = 100
+
+/**
+ * Whether a profile name looks like it could be a LinkedIn profile, deliberately lenient (the app can't check that a
+ * profile exists): after profileNameFrom() has reduced a pasted full link or "@name" to the name, 3 to 100 characters
+ * of letters, digits, hyphen, underscore and percent-encoded bytes. No spaces, slashes, dots or other symbols. No length
+ * pattern or ID suffix is required.
+ */
+export function isPlausibleProfileSlug(slug: string): boolean {
+  const name = profileNameFrom(slug).trim()
+  return name.length >= SLUG_MIN && name.length <= SLUG_MAX && PLAUSIBLE_SLUG.test(name)
+}

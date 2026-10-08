@@ -222,7 +222,16 @@ export default function App() {
       />
     )
   } else if (step === 1) {
-    screen = <StepLink url={data.url} onUrlChange={(url) => update({ url })} attempt={linkAttempt} />
+    // The QR code preview on Step 1: the QR area cropped from the real rendered wallpaper (same renderer, mark and background).
+    const box = wp.result && qr ? wp.result.qrBox : null
+    screen = (
+      <StepLink
+        url={data.url}
+        onUrlChange={(url) => update({ url })}
+        attempt={linkAttempt}
+        qrPreview={box && <ContentPreview source={wp.canvas} version={wp.version} crop={{ x: box.x, y: box.y, w: box.size, h: box.size }} description="" maxHeight={76} />}
+      />
+    )
   } else if (step === 2) {
     screen = (
       <StepAbout

@@ -46,3 +46,15 @@ describe('hash round trip', () => {
     expect(parseHash('#step-9')).toEqual({ step: 0 })
   })
 })
+
+describe('Step 1 needs a plausible profile name (isPlausibleProfileSlug)', () => {
+  it.each([
+    ['dan', true],
+    ['da', false],
+    ['daniela.kunkel', false],
+    ['https://www.linkedin.com/in/daniela-kunkel/?utm=x', true],
+  ])('%j → complete: %s', (url, ok) => {
+    expect(stepComplete(1, { ...empty, url })).toBe(ok)
+    expect(qrContent({ url }) !== null).toBe(ok)
+  })
+})

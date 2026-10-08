@@ -1,4 +1,4 @@
-import { normalizeLinkedIn } from './linkedin'
+import { isPlausibleProfileSlug, normalizeLinkedIn } from './linkedin'
 
 /** 0 = Welcome, 1 = Link, 2 = About you, 3 = Background, 4 = Review and save. */
 export type Step = 0 | 1 | 2 | 3 | 4
@@ -15,10 +15,13 @@ export type FlowData = {
   bg: string
 }
 
-/** What the QR code encodes: the clean profile link https://www.linkedin.com/in/<name>. */
+/**
+ * What the QR code encodes: the clean profile link https://www.linkedin.com/in/<name>, once the name is usable and
+ * plausible (isPlausibleProfileSlug). The same rule decides whether Step 1 is complete.
+ */
 export function qrContent(d: Pick<FlowData, 'url'>): string | null {
   const r = normalizeLinkedIn(d.url)
-  return r.ok ? r.url : null
+  return r.ok && isPlausibleProfileSlug(d.url) ? r.url : null
 }
 
 /** Only the link is required; name, title and company are optional (a QR-only wallpaper is fine). */

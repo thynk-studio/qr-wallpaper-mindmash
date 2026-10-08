@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
-import { cleanProfileInput, looksLikeLink, normalizeLinkedIn, PROFILE_PREFIX, type LinkedInError } from '../../lib/linkedin'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { BRAND, UI } from '../../config/tokens'
+import { cleanProfileInput, isPlausibleProfileSlug, looksLikeLink, normalizeLinkedIn, PROFILE_PREFIX, type LinkedInError } from '../../lib/linkedin'
 import { buttonSecondarySmall, cardClass, focusRing, helpClass, labelRow, stepTitle, textAction } from '../styles'
 
 type Props = {
@@ -8,34 +9,115 @@ type Props = {
   onUrlChange: (name: string) => void
   /** Goes up each time Next (or Done) is tapped without a valid link: show why and move focus to the field. */
   attempt: number
+  /** The real QR code for the current link, cropped from the rendered wallpaper (same renderer and mark). */
+  qrPreview: ReactNode
 }
 
 /** Shown when Next is tapped with the field empty (an invalid value shows its own, more specific error). */
 export const LINK_REQUIRED = 'Add your LinkedIn profile link or upload your LinkedIn QR code to continue.'
+/** Shown after a pause in typing when the field has content that isn't a plausible profile name. */
+export const NOT_A_PROFILE = 'That does not look like a LinkedIn profile link.'
+/** The success row (and its hint) wait for this pause in typing. */
+const SETTLE_MS = 600
+/** Errors that say more than the hint (a short link, a company page): shown as before. */
+const SPECIFIC: LinkedInError[] = ['short-link', 'not-personal']
+
+const RING_R = 52
+const RING_C = 2 * Math.PI * RING_R
+/** The ring draws for this long, then the QR code fades in (DESIGN: about 1.2 s in total with the 300 ms fade). */
+const RING_MS = 900
+
+/**
+ * Once a link is validated: a ring draws around a small area ("Building your QR code"), then the real QR code fades
+ * in ("Your QR code is ready"). `animate` is false for a link that was already shown (back on this step, unchanged):
+ * then it shows the final state at once. With reduced motion: no ring animation, only a short fade.
+ */
+function QrBuild({ animate, preview }: { animate: boolean; preview: ReactNode }) {
+  // Decided once, when it appears: later renders (the link is then marked as shown) must not cut the animation short.
+  const [runRing] = useState(() => animate && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)
+  const [fadeIn] = useState(animate)
+  const [ready, setReady] = useState(!runRing)
+  useEffect(() => {
+    if (!runRing) return
+    const t = window.setTimeout(() => setReady(true), RING_MS)
+    return () => clearTimeout(t)
+  }, [runRing])
+  return (
+    <div className="flex flex-col items-center gap-2 pt-1">
+      <div aria-hidden="true" className="relative size-[112px]">
+        <svg viewBox="0 0 112 112" className="absolute inset-0 size-full -rotate-90">
+          <circle cx="56" cy="56" r={RING_R} fill="none" stroke={UI.track} strokeWidth="3" />
+          <circle
+            cx="56"
+            cy="56"
+            r={RING_R}
+            fill="none"
+            stroke={ready ? UI.accent : BRAND.indigo}
+            strokeWidth="4"
+            strokeLinecap="round"
+            strokeDasharray={RING_C}
+            className={runRing ? 'qr-build-ring' : undefined}
+            style={{ ['--ring-c' as string]: RING_C, strokeDashoffset: runRing ? undefined : 0 }}
+          />
+        </svg>
+        {ready && <div className={`absolute inset-[18px] ${fadeIn ? 'qr-build-reveal' : ''}`}>{preview}</div>}
+      </div>
+      <p aria-live="polite" className={`${helpClass} text-center`}>
+        {ready ? 'Your QR code is ready' : 'Building your QR code'}
+      </p>
+    </div>
+  )
+}
 
 /**
  * Step 1: fixed "linkedin.com/in/" prefix, or a QR screenshot. Next is always tappable; without a valid link it shows
  * an inline error under the field (role="alert") and focuses the field instead of moving on.
  */
-export function StepLink({ url, onUrlChange, attempt }: Props) {
+export function StepLink({ url, onUrlChange, attempt, qrPreview }: Props) {
   const fileRef = useRef<HTMLInputElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
-  const [touched, setTouched] = useState(false)
   const [busy, setBusy] = useState(false)
   const [uploadStatus, setUploadStatus] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null)
   /** A pasted value that was refused without changing the field (an lnkd.in short link). */
   const [pasteError, setPasteError] = useState<string | null>(null)
 
   const result = normalizeLinkedIn(url)
-  // Wrong characters, short links and other LinkedIn pages show right away; "too short" only after leaving the field.
-  const LATER: LinkedInError[] = ['empty', 'too-short']
+  // Valid: usable for the QR code and a plausible profile name (the same rule as Next, see qrContent in flow.ts).
+  const valid = result.ok && isPlausibleProfileSlug(url)
+
+  // The value the person stopped at: set 600 ms after the last change, or when they leave the field. A value already
+  // there when the step opens counts as settled. A link read from a QR screenshot is already decoded: no wait.
+  const [settledUrl, setSettledUrl] = useState(url)
+  const [decodedUrl, setDecodedUrl] = useState<string | null>(null)
+  useEffect(() => {
+    const t = window.setTimeout(() => setSettledUrl(url), SETTLE_MS)
+    return () => clearTimeout(t)
+  }, [url])
+  const settled = url === settledUrl || url === decodedUrl
+  const showSuccess = valid && settled
+
   // Next tapped (since this screen opened) without a valid link: errors show right away, and an empty field gets the
   // "required" message. Both go away once a valid link is set.
   const [attemptAtOpen] = useState(attempt)
   const required = attempt > attemptAtOpen
-  const fieldError = !result.ok && url.trim() !== '' && (touched || required || !LATER.includes(result.code)) ? result.error : null
-  const requiredError = required && !result.ok && url.trim() === '' ? LINK_REQUIRED : null
-  const error = pasteError ?? fieldError ?? requiredError
+  const hasText = url.trim() !== ''
+  const specificError = !result.ok && SPECIFIC.includes(result.code) ? result.error : null
+  const hint = hasText && !valid && !specificError && (settled || required) ? NOT_A_PROFILE : null
+  const requiredError = required && !hasText ? LINK_REQUIRED : null
+  const error = pasteError ?? specificError ?? hint ?? requiredError
+
+  // The build animation runs only when the validated link changes. A link already valid when the step opens, or the
+  // same link shown again after a pause in typing, shows the final state at once. (State adjusted during render.)
+  const link = showSuccess && result.ok ? result.url : null
+  const [lastLink, setLastLink] = useState(valid && result.ok ? result.url : null)
+  const [animateLink, setAnimateLink] = useState<string | null>(null)
+  if (link && link !== lastLink) {
+    setLastLink(link)
+    setAnimateLink(link)
+  } else if (!link && animateLink) {
+    setAnimateLink(null)
+  }
+  const animateBuild = link !== null && link === animateLink
 
   // Each tap on Next without a valid link moves focus to the field.
   useEffect(() => {
@@ -69,8 +151,8 @@ export function StepLink({ url, onUrlChange, attempt }: Props) {
         setUploadStatus({ kind: 'error', text: "We couldn't find a QR code in this image. Try a sharper screenshot." })
       } else if (linkedIn?.ok) {
         onUrlChange(linkedIn.name)
+        setDecodedUrl(linkedIn.name)
         setPasteError(null)
-        setTouched(true)
         setUploadStatus({ kind: 'ok', text: 'Found your LinkedIn link and added it above.' })
       } else {
         // A short link or a LinkedIn page that isn't a personal profile gets its own message;
@@ -122,11 +204,10 @@ export function StepLink({ url, onUrlChange, attempt }: Props) {
               const text = e.clipboardData.getData('text/plain')
               if (!looksLikeLink(text) && !text.trim().startsWith('@')) return // a plain handle: let the browser insert it
               e.preventDefault()
-              setTouched(true)
               applyInput(text, true)
             }}
             onBlur={() => {
-              setTouched(true)
+              setSettledUrl(url)
               if (url !== url.trim()) onUrlChange(url.trim())
             }}
             aria-invalid={!!error}
@@ -152,8 +233,6 @@ export function StepLink({ url, onUrlChange, attempt }: Props) {
       </button>
       <div className="-mt-1.5 flex flex-col gap-1">
         <p className={helpClass}>If you already have a LinkedIn QR code, add it here.</p>
-        {/* True: the wallpaper's QR code is generated by the app from the profile link (renderWallpaper.ts), with the mark. */}
-        <p className={helpClass}>We create a fresh, custom QR code for your wallpaper.</p>
       </div>
       {uploadStatus && (
         <p role={uploadStatus.kind === 'error' ? 'alert' : 'status'} className={`text-[14px] font-medium ${uploadStatus.kind === 'error' ? 'text-danger' : 'text-ink'}`}>
@@ -161,20 +240,21 @@ export function StepLink({ url, onUrlChange, attempt }: Props) {
         </p>
       )}
 
-      {result.ok && (
+      {showSuccess && result.ok && (
         <div className={`${cardClass} flex min-w-0 items-center gap-2.5 rounded-btn py-1 pr-2 pl-3`}>
           <span aria-hidden="true" className="grid size-5 shrink-0 place-items-center rounded-full border border-black bg-accent text-[11px] font-extrabold text-on-accent">
             ✓
           </span>
           {/* Badge: lime fill (the primary button's color) with dark text, 16.8:1; never lime text on the page. */}
-          <span className="shrink-0 rounded-pill bg-accent px-2 py-0.5 text-[11px] font-bold tracking-[0.04em] text-on-accent uppercase">Profile found</span>
+          <span className="shrink-0 rounded-pill bg-accent px-2 py-0.5 text-[11px] font-bold tracking-[0.04em] text-on-accent uppercase">Link ready</span>
           <span className="min-w-0 flex-1 truncate text-[14px]">linkedin.com/in/{result.name}</span>
           {/* Opens the profile link (result.url, https://www.linkedin.com/in/<name>) in a new tab. */}
           <a href={result.url} target="_blank" rel="noopener noreferrer" className={`${textAction} ${focusRing}`}>
-            Test link here<span className="sr-only"> (opens in a new tab)</span>
+            Test link<span className="sr-only"> (opens in a new tab)</span>
           </a>
         </div>
       )}
+      {showSuccess && result.ok && <QrBuild key={result.url} animate={animateBuild} preview={qrPreview} />}
     </div>
   )
 }

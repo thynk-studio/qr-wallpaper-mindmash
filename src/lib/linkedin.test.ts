@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { cleanProfileInput, MESSAGES, normalizeLinkedIn } from './linkedin'
+import { cleanProfileInput, isPlausibleProfileSlug, MESSAGES, normalizeLinkedIn } from './linkedin'
 
 describe('normalizeLinkedIn', () => {
   it.each([
@@ -61,5 +61,31 @@ describe('cleanProfileInput', () => {
   })
   it('leaves a plain handle alone while typing', () => {
     expect(cleanProfileInput('your').value).toBe('your')
+  })
+})
+
+describe('isPlausibleProfileSlug', () => {
+  it.each([
+    ['dan', true],
+    ['da', false],
+    ['daniela-kunkel', true],
+    ['daniela-kunkel-1a2b3c4d', true],
+    ['https://www.linkedin.com/in/daniela-kunkel/?utm=x', true],
+    ['a b', false],
+    ['a/b', false],
+    ['daniela.kunkel', false],
+    ['m%C3%BCller-anna', true],
+    ['a'.repeat(100), true],
+    ['a'.repeat(101), false],
+    ['', false],
+    ['jürgen-müller', true],
+    ['@dan', true],
+    ['dan!', false],
+  ])('%j → %s', (slug, ok) => {
+    expect(isPlausibleProfileSlug(slug)).toBe(ok)
+  })
+
+  it('a typed percent-encoded name is usable for the QR code (decoded, then encoded again)', () => {
+    expect(normalizeLinkedIn('m%C3%BCller-anna')).toEqual({ ok: true, name: 'müller-anna', url: 'https://www.linkedin.com/in/m%C3%BCller-anna' })
   })
 })
