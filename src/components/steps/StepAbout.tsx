@@ -80,15 +80,15 @@ function LimitedField({ id, label, value, max, placeholder, autoComplete, enterK
 }
 
 /**
- * Step 2: "Show QR code only" right under the title, then name, title and company, all optional (left empty, the
+ * Step 2: "(optional)" under the title, then "Show QR code only", then name, title and company, all optional (left empty, the
  * wallpaper is just the QR code and its label), each with a character limit. With "Show QR code only" on, the fields
  * are hidden (they keep their text) and the wallpaper leaves the text out; only the switch and a larger preview remain.
  * Below them a live preview of the content, as large as fits: it takes the height left in the scroll area once
  * everything else is placed (24 px above it, 16 px to the bottom bar), at most 62 % of the content width with the fields
  * shown, down to PREVIEW_MIN_HEIGHT (then the step scrolls).
  *
- * Keyboard (compact mode, set by App while the keyboard is open): the title and the preview are hidden, so the switch,
- * "All fields are optional." and the three fields have the room. Enter moves Name → Job title → Company, and closes
+ * Keyboard (compact mode, set by App while the keyboard is open): the title and the preview are hidden, so
+ * "(optional)", the switch and the three fields have the room. Enter moves Name → Job title → Company, and closes
  * the keyboard in Company. A focused field scrolls to the top of the scroll area (16 px margin), the next one below it.
  */
 export function StepAbout({ name, title, company, qrOnly, onChange, preview, previewRatio = null, compact = false }: Props) {
@@ -143,6 +143,8 @@ export function StepAbout({ name, title, company, qrOnly, onChange, preview, pre
           </h1>
         </div>
       </div>
+      {/* Close to the title it belongs to (6 px); with the title collapsed, at the top of the step. */}
+      <p className={`${helpClass} ${compact ? '' : '-mt-2'}`}>(optional)</p>
       <div className="flex min-h-11 items-center justify-between gap-3">
         <span id="qr-only-label" className="text-[14px] font-semibold">
           Show QR code only
@@ -161,7 +163,6 @@ export function StepAbout({ name, title, company, qrOnly, onChange, preview, pre
       {/* "Show QR code only" hides the fields (they keep their text) and gives the preview their room. */}
       {!qrOnly && (
         <>
-          <p className={helpClass}>All fields are optional.</p>
           <LimitedField id="f-name" label="Name" value={name} max={NAME_MAX} placeholder="Your name" autoComplete="name" enterKeyHint="next" onChange={(name) => onChange({ name })} onFocus={onFieldFocus} />
           <LimitedField id="f-title" label="Job title" value={title} max={TITLE_MAX} placeholder="Your title" autoComplete="organization-title" enterKeyHint="next" onChange={(title) => onChange({ title })} onFocus={onFieldFocus} />
           <LimitedField id="f-company" label="Company" value={company} max={COMPANY_MAX} placeholder="Your company" autoComplete="organization" enterKeyHint="done" onChange={(company) => onChange({ company })} onFocus={onFieldFocus} />

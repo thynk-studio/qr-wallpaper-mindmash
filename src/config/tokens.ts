@@ -144,23 +144,28 @@ export function withAlpha(hex: string, alpha: number): string {
 /** Wallpaper Off-white: the app's page color, as a light preset. */
 export const OFF_WHITE = UI.page
 
+/** Wallpaper Charcoal: the ConnAct edition's value (the Bits & Pretzels edition has no Charcoal). */
+export const CHARCOAL = '#1E1E1E'
+
 /**
  * The chip row on step 3 (plus Custom), in this order. Solid values are stored as "#RRGGBB"; "gradient" stands for the
- * current gradient (style, Background and Glow). Lime and white are custom colors only.
+ * current gradient (style, Background and Glow). Indigo, lime and white are custom colors only.
  */
 export const WALLPAPER_PRESETS = [
   { name: 'Black', value: BRAND.black },
-  { name: 'Indigo', value: BRAND.indigo },
+  { name: 'Charcoal', value: CHARCOAL },
   { name: 'Off-white', value: OFF_WHITE },
   { name: 'Gradient', value: 'gradient' },
 ] as const
 
 /* ---------- Gradient (ported from the ConnAct edition: same styles, geometry and stops) ---------- */
 
-/** Gradient styles, in the order shown on step 3. */
-export const GRADIENT_STYLES = ['top', 'corner', 'diagonal', 'bottom'] as const
+/** Gradient styles, in the order shown on step 3. Top and Bottom take the user's colors; Mindmash is fixed. */
+export const GRADIENT_STYLES = ['top', 'bottom', 'mindmash'] as const
 export type GradientStyle = (typeof GRADIENT_STYLES)[number]
-export const GRADIENT_STYLE_NAMES: Record<GradientStyle, string> = { top: 'Top', corner: 'Corner', diagonal: 'Diagonal', bottom: 'Bottom' }
+export const GRADIENT_STYLE_NAMES: Record<GradientStyle, string> = { top: 'Top', bottom: 'Bottom', mindmash: 'Mindmash' }
+/** Styles with a Background and Glow the user can change. */
+export const isCustomizableStyle = (style: GradientStyle) => style !== 'mindmash'
 
 /**
  * Every gradient: a solid Background color plus one Glow in the Glow color that fades to fully transparent, with
@@ -177,23 +182,37 @@ export const GLOW_STOPS = [
 
 /**
  * Style geometry, as fractions of the wallpaper, and each style's Glow peak. Ported from ConnAct, then made stronger
- * (DESIGN.md §7, deliberately different from ConnAct): every style puts about as much glow on screen as Bottom (mean
- * opacity about 0.1, brightest point 0.55–0.75), and the QR area stays readable (glow opacity at most 0.25 there; the
- * QR scan tests, text colors and contrast gate decide).
- * - top / corner ("ellipse"): an elliptical glow, centered above the top-left or below the bottom-right.
- *   Top: 150 % of the width × 70 % of the height, peak 0.75 (ConnAct: 130 % × 45 %, peak 0.28).
- *   Corner: 170 % × 80 %, centered below the bottom-right (85 % / 115 %), peak 0.85 (ConnAct: 130 % × 45 % at
- *   85 % / 108 %, peak 0.28). As much glow as Bottom; its edge reaches the QR area at opacity 0.23 (Bottom: 0.17).
- * - diagonal / bottom ("band"): a straight fade in a CSS direction (160°: from the top left toward the bottom
- *   right; 0°: from the bottom edge upward). `reach`: how far the fade goes, as a share of the full distance
- *   (unchanged from ConnAct). Diagonal peak 0.7, Bottom peak 0.6.
+ * (DESIGN.md §7, deliberately different from ConnAct): mean glow opacity about 0.1, brightest point 0.55 to 0.75, and the
+ * QR area stays readable (glow opacity at most 0.25 there; the QR scan tests, text colors and contrast gate decide).
+ * - top ("ellipse"): an elliptical glow centered above the top left, 150 % of the width × 70 % of the height, peak 0.75
+ *   (ConnAct: 130 % × 45 %, peak 0.28).
+ * - bottom ("band"): a straight fade from the bottom edge upward (CSS 0°); `reach`: how far the fade goes, as a share of
+ *   the full distance (unchanged from ConnAct). Peak 0.6.
+ * - mindmash ("layers"): fixed colors, the Welcome screen's background (MINDMASH_GRADIENT). Its `peak` is the indigo
+ *   glow's.
  */
 export const GRADIENT_GEOMETRY = {
   top: { kind: 'ellipse', radiusX: 1.5, radiusY: 0.7, centerX: 0.2, centerY: -0.08, peak: 0.75 },
-  corner: { kind: 'ellipse', radiusX: 1.7, radiusY: 0.8, centerX: 0.85, centerY: 1.15, peak: 0.85 },
-  diagonal: { kind: 'band', direction: 160, reach: 0.52, peak: 0.7 },
   bottom: { kind: 'band', direction: 0, reach: 0.48, peak: 0.6 },
+  mindmash: { kind: 'layers', peak: 1 },
 } as const
+
+/** An elliptical glow (CSS "radial-gradient(rx ry at cx cy, stops)"), as fractions of the screen. */
+export type GlowLayer = { color: string; radiusX: number; radiusY: number; centerX: number; centerY: number; stops: readonly (readonly [number, number])[] }
+
+/**
+ * The Mindmash gradient: navy with an indigo glow at the top left and a lime glow at the right edge, the same geometry
+ * and stops as the Welcome screen (WELCOME_BACKGROUND; a test checks that the CSS is identical). Layers are listed bottom to top: lime first,
+ * indigo drawn over it (CSS lists the top layer first). Lime peak 0.6 as on Welcome: measured on the rendered
+ * wallpaper, white text and QR keep at least MINDMASH_QR_MIN_CONTRAST against every pixel behind them (DESIGN.md §7).
+ */
+export const MINDMASH_GRADIENT: { base: string; layers: readonly GlowLayer[] } = {
+  base: BRAND.navy,
+  layers: [
+    { color: BRAND.lime, radiusX: 1, radiusY: 0.65, centerX: 1.15, centerY: 0.62, stops: [[0, 0.6], [0.28, 0.34], [0.55, 0.12], [0.8, 0]] },
+    { color: BRAND.indigo, radiusX: 1.3, radiusY: 0.75, centerX: -0.05, centerY: -0.05, stops: [[0, 1], [0.25, 0.55], [0.5, 0.2], [0.78, 0]] },
+  ],
+}
 
 /** The preselected wallpaper (DESIGN.md §7): style Top, navy Background, indigo Glow. */
 export const GRADIENT_DEFAULT = { style: 'top', base: BRAND.navy, glow: BRAND.indigo } as const
@@ -252,7 +271,8 @@ export const UI_CONTRAST_CHECKS: ContrastCheck[] = [
 export const WALLPAPER_CONTRAST_CHECKS: ContrastCheck[] = [
   { name: 'White text and QR on black', fg: WALLPAPER.textLight, bg: BRAND.black, min: 4.5 },
   { name: 'Lime label on black', fg: WALLPAPER.label, bg: BRAND.black, min: 4.5 },
-  { name: 'White text, QR and label on indigo', fg: WALLPAPER.textLight, bg: BRAND.indigo, min: 4.5 },
+  { name: 'White text and QR on Charcoal', fg: WALLPAPER.textLight, bg: CHARCOAL, min: 4.5 },
+  { name: 'Lime label on Charcoal', fg: WALLPAPER.label, bg: CHARCOAL, min: 4.5 },
   { name: 'Black text, QR and label on Off-white', fg: WALLPAPER.textDark, bg: OFF_WHITE, min: 4.5 },
   { name: 'White text and QR on the gradient Background (navy)', fg: WALLPAPER.textLight, bg: GRADIENT_DEFAULT.base, min: 4.5 },
   { name: 'Lime label on the gradient Background (navy)', fg: WALLPAPER.label, bg: GRADIENT_DEFAULT.base, min: 4.5 },

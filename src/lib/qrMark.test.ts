@@ -5,7 +5,7 @@ import QRCode from 'qrcode'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { QR_MARK_DIAMETER, QR_MARK_ICON_FILL, QR_MARK_MAX_VERSION } from '../config/layout'
 import { SIZE_PRESETS } from '../config/presets'
-import { BRAND, OFF_WHITE } from '../config/tokens'
+import { BRAND, CHARCOAL, OFF_WHITE } from '../config/tokens'
 import { DEFAULT_BG } from './background'
 import { contrastRatio } from './contrast'
 import { markFits, renderWallpaper, type QrMarkImages, type RenderResult } from './renderWallpaper'
@@ -80,18 +80,18 @@ const decodePixelInverted = (d: ImageData) => {
 const hex = (rgb: number[]) => '#' + rgb.map((v) => v.toString(16).padStart(2, '0')).join('').toUpperCase()
 
 /**
- * `jsqrBoth`: what jsQR's "attemptBoth" returns on the full iPhone wallpaper, as measured. It is false on indigo: jsQR
+ * `jsqrBoth`: what jsQR's "attemptBoth" returns on the full iPhone wallpaper, as measured. It is false on a custom indigo: jsQR
  * inverts its black/white map rather than the image, and its thresholding treats the flat indigo above/left of the code
  * differently from below/right, so half of the quiet zone flips. Pure black and the default gradient are not affected.
  * The pixel-inverted decode reads indigo at every size. Scan indigo with a real phone before the pitch.
  */
 const CASES: { name: string; bg: string; modules: string; inverted: boolean; jsqrBoth: boolean }[] = [
   { name: 'black', bg: BRAND.black, modules: BRAND.white, inverted: true, jsqrBoth: true },
-  { name: 'indigo', bg: BRAND.indigo, modules: BRAND.white, inverted: true, jsqrBoth: false },
+  { name: 'Charcoal', bg: CHARCOAL, modules: BRAND.white, inverted: true, jsqrBoth: true },
+  { name: 'a custom indigo', bg: BRAND.indigo, modules: BRAND.white, inverted: true, jsqrBoth: false },
   { name: 'Off-white', bg: OFF_WHITE, modules: BRAND.black, inverted: false, jsqrBoth: true },
   { name: 'the default gradient (Top)', bg: DEFAULT_BG, modules: BRAND.white, inverted: true, jsqrBoth: true },
-  { name: 'the Corner gradient', bg: 'gradient:corner:#0E1A27:#5363EE', modules: BRAND.white, inverted: true, jsqrBoth: true },
-  { name: 'the Diagonal gradient', bg: 'gradient:diagonal:#0E1A27:#5363EE', modules: BRAND.white, inverted: true, jsqrBoth: true },
+  { name: 'the Mindmash gradient (indigo and lime glows)', bg: 'gradient:mindmash:#0E1A27:#5363EE', modules: BRAND.white, inverted: true, jsqrBoth: true },
   { name: 'the Bottom gradient', bg: 'gradient:bottom:#0E1A27:#5363EE', modules: BRAND.white, inverted: true, jsqrBoth: true },
   { name: 'a light custom gradient', bg: 'gradient:top:#F4F1E8:#FFFFFF', modules: BRAND.black, inverted: false, jsqrBoth: true },
   { name: 'a custom white', bg: '#FFFFFF', modules: BRAND.black, inverted: false, jsqrBoth: true },
@@ -118,8 +118,8 @@ describe('rendered wallpapers scan, with the center mark', () => {
     ['iPhone 1179 × 2556', SIZE_PRESETS.iphone],
     ['short phone 1080 × 2400 (fits 18:9)', SIZE_PRESETS.android],
     ['very tall 1080 × 2640', { width: 1080, height: 2640 }],
-  ])('scans on the %s preset (gradient, black, indigo, Off-white)', (_, preset) => {
-    for (const bg of [DEFAULT_BG, BRAND.black, OFF_WHITE]) expect(decodeBoth(render(bg, preset).data)).toBe(URL_)
+  ])('scans on the %s preset (gradients Top and Mindmash, black, Charcoal, Off-white, a custom indigo)', (_, preset) => {
+    for (const bg of [DEFAULT_BG, 'gradient:mindmash:#0E1A27:#5363EE', BRAND.black, CHARCOAL, OFF_WHITE]) expect(decodeBoth(render(bg, preset).data)).toBe(URL_)
     expect(decodePixelInverted(render(BRAND.indigo, preset).data)).toBe(URL_)
   })
 

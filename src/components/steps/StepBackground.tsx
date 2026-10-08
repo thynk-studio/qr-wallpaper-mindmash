@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { HexColorPicker } from 'react-colorful'
-import { BRAND, BRAND_NAME, GRADIENT_STYLES, GRADIENT_STYLE_NAMES, WALLPAPER_PRESETS } from '../../config/tokens'
+import { BRAND, BRAND_NAME, GRADIENT_STYLES, GRADIENT_STYLE_NAMES, isCustomizableStyle, WALLPAPER_PRESETS } from '../../config/tokens'
 import { backgroundValue, parseBackground, swatchCss, type Gradient } from '../../lib/background'
 import { normalizeHex } from '../../lib/contrast'
 import { cardClass, focusRing, helpClass, stepTitle } from '../styles'
@@ -26,7 +26,7 @@ type Props = {
 /** The preview shrinks to make room for the controls, but never below this height. */
 const PREVIEW_MIN_HEIGHT = 140
 
-/** Circles with their names below. Every chip has a visible 1 px border, so Off-white shows on the off-white page. */
+/** Circles with their names below. Every chip has a visible 1 px border, so Off-white and Charcoal show on the page. */
 const optionClass = `flex min-w-[56px] flex-col items-center gap-1.5 rounded-sm text-[11px] font-bold tracking-[0.04em] whitespace-nowrap uppercase ${focusRing}`
 const chipClass = 'grid size-12 place-items-center rounded-full border border-chip-line bg-cover bg-center'
 const selectedChip = 'outline-2 outline-offset-[3px] outline-selected'
@@ -98,10 +98,12 @@ const COLOR_CHIPS = [
 ] as const
 
 /**
- * Step 3 (ported from the ConnAct edition): preview, one row of options (Black, Indigo, Off-white, Gradient, Custom),
- * and one card with "Solid" (one color) and "Gradient": a Style row (Top, Corner, Diagonal, Bottom) and two color
- * chips, Background and Glow. The card follows the choice: a solid swatch shows Solid, the gradient swatch shows
- * Gradient with its saved style and colors. Custom opens the mode used last.
+ * Step 3 (ported from the ConnAct edition): preview, one row of options (Black, Charcoal, Off-white, Gradient, Custom),
+ * and one card with "Solid" (one color) and "Gradient": a Style row (Top, Bottom, Mindmash) and two color chips,
+ * Background and Glow. Mindmash is fixed (the Welcome screen look), so the color chips hide while it is selected; the
+ * user's Background and Glow stay saved and come back with Top or Bottom. The card follows the choice: a solid swatch
+ * shows Solid, the gradient swatch shows Gradient with its saved style and colors. Custom opens the mode used last
+ * (Solid if that was the fixed Mindmash gradient).
  */
 export function StepBackground({ value, gradient, onChange, onGradientChange, qrGate, qrMarkSkipped, preview, previewMaxHeight }: Props) {
   const hexRef = useRef<HTMLInputElement>(null)
@@ -122,6 +124,7 @@ export function StepBackground({ value, gradient, onChange, onGradientChange, qr
   const solidColor = bg?.kind === 'solid' ? bg.hex : customSolid
   // The color being edited in Gradient mode; the color panel opens only after a chip is tapped.
   const [editing, setEditing] = useState<'base' | 'glow' | null>(null)
+  const customizable = isCustomizableStyle(gradient.style)
 
   const chooseSolid = (hex: string) => {
     setLastMode('solid')
@@ -197,7 +200,7 @@ export function StepBackground({ value, gradient, onChange, onGradientChange, qr
           className={`${optionClass} ${isCustom ? 'text-ink' : 'text-muted'}`}
           onClick={() => {
             // Opens the panel in the mode used last.
-            if (lastMode === 'gradient') {
+            if (lastMode === 'gradient' && customizable) {
               applyGradient(gradient)
               setEditing((e) => e ?? 'base')
             } else showSolid()
@@ -253,28 +256,31 @@ export function StepBackground({ value, gradient, onChange, onGradientChange, qr
                 })}
               </div>
 
-              <span className={smallLabel}>Colors</span>
-              <div role="group" aria-label="Gradient color being edited" className="grid grid-cols-2 gap-2">
-                {COLOR_CHIPS.map((c) => (
-                  <button
-                    key={c.key}
-                    type="button"
-                    aria-pressed={editing === c.key}
-                    aria-expanded={editing === c.key}
-                    onClick={() => setEditing((e) => (e === c.key ? null : c.key))}
-                    // 36 px visible, 44 px tap area (4 px of invisible padding above and below).
-                    className={`relative flex h-9 min-w-0 items-center gap-2 rounded-pill border bg-input px-2 text-left after:absolute after:inset-x-0 after:-inset-y-1 after:content-[''] ${editing === c.key ? 'border-selected' : 'border-field-line'} ${focusRing}`}
-                  >
-                    <span aria-hidden="true" className="size-5 shrink-0 rounded-full border border-chip-line" style={{ background: gradient[c.key] }} />
-                    {/* Swatch and label only; the hex value shows inside the color picker. */}
-                    <span className="flex min-w-0 flex-col text-[12px] leading-[14px]">
-                      <span className="font-bold text-muted">{c.name}</span>
-                    </span>
-                  </button>
-                ))}
+              {/* Hidden (room kept, so nothing jumps) while the fixed Mindmash style is selected. */}
+              <div className={`flex flex-col gap-2 [@media(max-height:650px)]:gap-1.5 ${customizable ? '' : 'invisible'}`} inert={!customizable}>
+                  <span className={smallLabel}>Colors</span>
+                  <div role="group" aria-label="Gradient color being edited" className="grid grid-cols-2 gap-2">
+                    {COLOR_CHIPS.map((c) => (
+                      <button
+                        key={c.key}
+                        type="button"
+                        aria-pressed={editing === c.key}
+                        aria-expanded={editing === c.key}
+                        onClick={() => setEditing((e) => (e === c.key ? null : c.key))}
+                        // 36 px visible, 44 px tap area (4 px of invisible padding above and below).
+                        className={`relative flex h-9 min-w-0 items-center gap-2 rounded-pill border bg-input px-2 text-left after:absolute after:inset-x-0 after:-inset-y-1 after:content-[''] ${editing === c.key ? 'border-selected' : 'border-field-line'} ${focusRing}`}
+                      >
+                        <span aria-hidden="true" className="size-5 shrink-0 rounded-full border border-chip-line" style={{ background: gradient[c.key] }} />
+                        {/* Swatch and label only; the hex value shows inside the color picker. */}
+                        <span className="flex min-w-0 flex-col text-[12px] leading-[14px]">
+                          <span className="font-bold text-muted">{c.name}</span>
+                        </span>
+                      </button>
+                    ))}
+                  </div>
               </div>
             </div>
-            {editing && (
+            {editing && customizable && (
               <div ref={editorRef} className="flex flex-col gap-2.5 pt-0.5">
                 <ColorEditor
                   id="hex-gradient"

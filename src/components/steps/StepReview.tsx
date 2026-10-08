@@ -29,7 +29,7 @@ export function StepReview({ preview, rows, onEdit, notice, error, storageNote, 
   return (
     <div className="flex flex-col gap-3 pb-6">
       <h1 data-step-heading tabIndex={-1} className={stepTitle}>
-        One last check and you’re done
+        One last check
       </h1>
       <p className={`${introClass} -mt-1.5`}>Check the preview and edit if necessary before you save it to your phone</p>
       <div className="flex justify-center py-0.5">{preview}</div>

@@ -1,7 +1,11 @@
-import { GLOW_STOPS, GRADIENT_DEFAULT, GRADIENT_GEOMETRY, GRADIENT_STYLES, WALLPAPER, withAlpha, type GradientStyle } from '../config/tokens'
+import { GLOW_STOPS, GRADIENT_DEFAULT, GRADIENT_GEOMETRY, GRADIENT_STYLE_NAMES, GRADIENT_STYLES, MINDMASH_GRADIENT, WALLPAPER, WALLPAPER_PRESETS, withAlpha, type GlowLayer, type GradientStyle } from '../config/tokens'
 import { contrastRatio, normalizeHex } from './contrast'
 
-/** A gradient: one of four styles, a Background color and a Glow color that fades out (see GRADIENT_GEOMETRY). */
+/**
+ * A gradient: one of three styles, a Background color and a Glow color that fades out (see GRADIENT_GEOMETRY). The
+ * Mindmash style ignores both colors and always draws MINDMASH_GRADIENT; its saved settings keep the user's colors, so
+ * switching back to Top or Bottom restores them.
+ */
 export type Gradient = { style: GradientStyle; base: string; glow: string }
 
 /**
@@ -12,21 +16,33 @@ export type Gradient = { style: GradientStyle; base: string; glow: string }
 export type Background = { kind: 'solid'; hex: string } | ({ kind: 'gradient' } & Gradient)
 
 const isStyle = (v: unknown): v is GradientStyle => GRADIENT_STYLES.includes(v as GradientStyle)
+/** Styles of earlier versions: a stored background in one of them becomes the default gradient. */
+const RETIRED_STYLES = ['corner', 'diagonal']
 
 /** The preselected background, and what any invalid stored value falls back to: the default gradient. */
 export const DEFAULT_BACKGROUND: Background = { kind: 'gradient', ...GRADIENT_DEFAULT }
+
+/** The colors in the stored value of the fixed Mindmash gradient (navy and indigo; the lime glow is part of the style). */
+const MINDMASH_COLORS = { base: MINDMASH_GRADIENT.base, glow: GRADIENT_DEFAULT.glow }
 
 /** A stored background, or null if invalid. */
 export function parseBackground(value: unknown): Background | null {
   if (typeof value !== 'string') return null
   const m = value.match(/^gradient:([a-z]+):(#[0-9a-f]{6}):(#[0-9a-f]{6})$/i)
-  if (m) return isStyle(m[1]) ? { kind: 'gradient', style: m[1], base: m[2].toUpperCase(), glow: m[3].toUpperCase() } : null
+  if (m) {
+    const style = m[1].toLowerCase()
+    if (RETIRED_STYLES.includes(style)) return DEFAULT_BACKGROUND
+    if (!isStyle(style)) return null
+    return style === 'mindmash' ? { kind: 'gradient', style, ...MINDMASH_COLORS } : { kind: 'gradient', style, base: m[2].toUpperCase(), glow: m[3].toUpperCase() }
+  }
   const hex = normalizeHex(value)
   return hex ? { kind: 'solid', hex } : null
 }
 
 export function backgroundValue(bg: Background): string {
-  return bg.kind === 'solid' ? bg.hex : `gradient:${bg.style}:${bg.base}:${bg.glow}`
+  if (bg.kind === 'solid') return bg.hex
+  const { base, glow } = bg.style === 'mindmash' ? MINDMASH_COLORS : bg
+  return `gradient:${bg.style}:${base}:${glow}`
 }
 
 export const DEFAULT_BG = backgroundValue(DEFAULT_BACKGROUND)
@@ -35,6 +51,12 @@ export const DEFAULT_BG = backgroundValue(DEFAULT_BACKGROUND)
 export function normalizeBackground(value: unknown): string | null {
   const bg = parseBackground(value)
   return bg ? backgroundValue(bg) : null
+}
+
+/** The Background row on Step 4: "Gradient, Top", or the preset name (Black, Charcoal, Off-white), or the hex. */
+export function backgroundSummary(bg: Background): string {
+  if (bg.kind === 'gradient') return `Gradient, ${GRADIENT_STYLE_NAMES[bg.style]}`
+  return WALLPAPER_PRESETS.find((p) => p.value === bg.hex)?.name ?? bg.hex
 }
 
 /** Saved gradient settings, or null if invalid (then the defaults apply). */
@@ -58,6 +80,11 @@ const pct = (n: number) => `${+(n * 100).toFixed(2)}%`
 /** A gradient as CSS: the Style thumbnails and the Gradient chip. The wallpaper draws exactly the same on canvas. */
 export function gradientCss(g: Gradient): string {
   const geo = GRADIENT_GEOMETRY[g.style]
+  if (geo.kind === 'layers') {
+    // CSS lists the top layer first.
+    const css = [...MINDMASH_GRADIENT.layers].reverse().map((l) => `radial-gradient(${pct(l.radiusX)} ${pct(l.radiusY)} at ${pct(l.centerX)} ${pct(l.centerY)}, ${l.stops.map(([p, a]) => `${withAlpha(l.color, a)} ${pct(p)}`).join(', ')})`)
+    return [...css, MINDMASH_GRADIENT.base].join(', ')
+  }
   const list = stops(g.style)
   if (geo.kind === 'ellipse') {
     const cs = list.map(([p, a]) => `${withAlpha(g.glow, +a.toFixed(4))} ${pct(p)}`).join(', ')
@@ -90,6 +117,25 @@ function dither(ctx: CanvasRenderingContext2D, W: number, H: number): void {
   ctx.putImageData(img, 0, 0)
 }
 
+type Ellipse = { radiusX: number; radiusY: number; centerX: number; centerY: number }
+
+/** Elliptical glow, as in CSS (rx ry at cx cy): a circle of radius rx, squashed. */
+function fillEllipse(ctx: CanvasRenderingContext2D, W: number, H: number, geo: Ellipse, list: readonly (readonly [number, number])[], color: string): void {
+  const rx = geo.radiusX * W
+  const ry = geo.radiusY * H
+  const cx = geo.centerX * W
+  const cy = geo.centerY * H
+  const sy = ry / rx
+  ctx.save()
+  ctx.translate(cx, cy)
+  ctx.scale(1, sy)
+  const g = ctx.createRadialGradient(0, 0, 0, 0, 0, rx)
+  for (const [at, a] of list) g.addColorStop(at, withAlpha(color, a))
+  ctx.fillStyle = g
+  ctx.fillRect(-cx, -cy / sy, W, H / sy)
+  ctx.restore()
+}
+
 /** Fills the wallpaper with its background: a solid color, or a gradient at full resolution (dithered). */
 export function fillBackground(ctx: CanvasRenderingContext2D, W: number, H: number, bg: Background): void {
   if (bg.kind === 'solid') {
@@ -97,25 +143,20 @@ export function fillBackground(ctx: CanvasRenderingContext2D, W: number, H: numb
     ctx.fillRect(0, 0, W, H)
     return
   }
+  const geo = GRADIENT_GEOMETRY[bg.style]
+  if (geo.kind === 'layers') {
+    // Mindmash: navy, then each glow over it (lime, then indigo on top), as the Welcome screen's CSS layers.
+    ctx.fillStyle = MINDMASH_GRADIENT.base
+    ctx.fillRect(0, 0, W, H)
+    for (const l of MINDMASH_GRADIENT.layers) fillEllipse(ctx, W, H, l, l.stops, l.color)
+    dither(ctx, W, H)
+    return
+  }
   ctx.fillStyle = bg.base
   ctx.fillRect(0, 0, W, H)
-  const geo = GRADIENT_GEOMETRY[bg.style]
   const list = stops(bg.style)
   if (geo.kind === 'ellipse') {
-    // Elliptical glow, as in CSS (rx ry at cx cy): a circle of radius rx, squashed.
-    const rx = geo.radiusX * W
-    const ry = geo.radiusY * H
-    const cx = geo.centerX * W
-    const cy = geo.centerY * H
-    const sy = ry / rx
-    ctx.save()
-    ctx.translate(cx, cy)
-    ctx.scale(1, sy)
-    const g = ctx.createRadialGradient(0, 0, 0, 0, 0, rx)
-    for (const [at, a] of list) g.addColorStop(at, withAlpha(bg.glow, a))
-    ctx.fillStyle = g
-    ctx.fillRect(-cx, -cy / sy, W, H / sy)
-    ctx.restore()
+    fillEllipse(ctx, W, H, geo, list, bg.glow)
   } else {
     // Same geometry as a CSS gradient in this direction: through the center, long enough to reach the corners.
     const a = (geo.direction * Math.PI) / 180
@@ -136,8 +177,7 @@ type Rgb = [number, number, number]
 const rgb = (hex: string): Rgb => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)) as Rgb
 
 /** Glow opacity at position t along the fade (0 = strongest, 1 = gone), linear between the stops. */
-function glowAlpha(style: GradientStyle, t: number): number {
-  const list = stops(style)
+function glowAlpha(list: readonly (readonly [number, number])[], t: number): number {
   if (t <= 0) return list[0][1]
   for (let i = 1; i < list.length; i++)
     if (t <= list[i][0]) {
@@ -149,11 +189,16 @@ function glowAlpha(style: GradientStyle, t: number): number {
 }
 
 /** The gradient's color at a point, as floats 0–255 (the Glow over the Background, as fillBackground draws it). */
+const ellipseT = (geo: Ellipse, x: number, y: number, W: number, H: number) => Math.hypot((x - geo.centerX * W) / (geo.radiusX * W), (y - geo.centerY * H) / (geo.radiusY * H))
+const over = (under: Rgb, color: Rgb, a: number): Rgb => [0, 1, 2].map((i) => under[i] + (color[i] - under[i]) * a) as Rgb
+
 export function gradientAt(g: Gradient, x: number, y: number, W: number, H: number): Rgb {
   const geo = GRADIENT_GEOMETRY[g.style]
+  if (geo.kind === 'layers')
+    return MINDMASH_GRADIENT.layers.reduce<Rgb>((under, l: GlowLayer) => over(under, rgb(l.color), glowAlpha(l.stops, ellipseT(l, x, y, W, H))), rgb(MINDMASH_GRADIENT.base))
   let t: number
   if (geo.kind === 'ellipse') {
-    t = Math.hypot((x - geo.centerX * W) / (geo.radiusX * W), (y - geo.centerY * H) / (geo.radiusY * H))
+    t = ellipseT(geo, x, y, W, H)
   } else {
     const a = (geo.direction * Math.PI) / 180
     const dx = Math.sin(a)
@@ -161,9 +206,7 @@ export function gradientAt(g: Gradient, x: number, y: number, W: number, H: numb
     const half = (Math.abs(W * dx) + Math.abs(H * dy)) / 2
     t = ((x - W / 2) * dx + (y - H / 2) * dy + half) / (2 * half) / geo.reach
   }
-  const al = glowAlpha(g.style, t)
-  const [b, gl] = [rgb(g.base), rgb(g.glow)]
-  return [0, 1, 2].map((i) => b[i] + (gl[i] - b[i]) * al) as Rgb
+  return over(rgb(g.base), rgb(g.glow), glowAlpha(stops(g.style), t))
 }
 
 /* ---------- Text, QR and label colors ---------- */

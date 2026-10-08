@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { BRAND, GLOW_STOPS, GRADIENT_DEFAULT, GRADIENT_GEOMETRY, GRADIENT_STYLES, OFF_WHITE, UI_CONTRAST_CHECKS, WALLPAPER_CONTRAST_CHECKS, WALLPAPER_PRESETS } from '../config/tokens'
+import { BRAND, CHARCOAL, GLOW_STOPS, GRADIENT_DEFAULT, GRADIENT_GEOMETRY, GRADIENT_STYLES, isCustomizableStyle, MINDMASH_GRADIENT, OFF_WHITE, UI_CONTRAST_CHECKS, WALLPAPER_CONTRAST_CHECKS, WALLPAPER_PRESETS, WELCOME_BACKGROUND } from '../config/tokens'
 import { CONTENT_AREA, gradientAt, gradientColorsIn, gradientCss, swatchCss, themeFor, wallpaperTheme, type Gradient } from './background'
 import { contrastRatio, normalizeHex, qrGate } from './contrast'
 
@@ -29,14 +29,15 @@ describe('interface tokens meet WCAG AA', () => {
 })
 
 describe('wallpaper colors (DESIGN.md §7)', () => {
-  it('offers Black, Indigo, Off-white and the gradient (lime and white only as custom colors)', () => {
-    expect(WALLPAPER_PRESETS.map((p) => `${p.name} ${p.value}`)).toEqual(['Black #000000', 'Indigo #5363EE', 'Off-white #F5F4EF', 'Gradient gradient'])
+  it('offers Black, Charcoal, Off-white and the gradient (indigo, lime and white only as custom colors)', () => {
+    expect(WALLPAPER_PRESETS.map((p) => `${p.name} ${p.value}`)).toEqual(['Black #000000', 'Charcoal #1E1E1E', 'Off-white #F5F4EF', 'Gradient gradient'])
   })
 
   // Text color = QR module color (no card): the theme's `text` is both.
   it.each([
     ['black', BRAND.black, BRAND.white, BRAND.lime],
-    ['indigo', BRAND.indigo, BRAND.white, BRAND.white],
+    ['Charcoal', CHARCOAL, BRAND.white, BRAND.lime],
+    ['a custom indigo', BRAND.indigo, BRAND.white, BRAND.white],
     ['Off-white', OFF_WHITE, BRAND.black, BRAND.black],
     ['a custom white', BRAND.white, BRAND.black, BRAND.black],
     ['a custom lime', BRAND.lime, BRAND.black, BRAND.black],
@@ -55,7 +56,7 @@ describe('wallpaper colors (DESIGN.md §7)', () => {
     expect(t.contrast).toBeGreaterThanOrEqual(4.5)
   })
 
-  it.each(GRADIENT_STYLES)('a light user gradient (%s) switches to black, reaching 4.5:1 everywhere behind the content', (style) => {
+  it.each(GRADIENT_STYLES.filter(isCustomizableStyle))('a light user gradient (%s) switches to black, reaching 4.5:1 everywhere behind the content', (style) => {
     const g: Gradient = { style, base: '#F4F1E8', glow: '#FFFFFF' }
     const t = gradient(g)
     expect(t.text).toBe(BRAND.black)
@@ -120,7 +121,6 @@ describe('the gradient (DESIGN.md §7, ported from the ConnAct edition)', () => 
 
   it('bands use the CSS direction and reach; the chip and thumbnails are exactly the wallpaper gradient', () => {
     expect(gradientCss({ ...GRADIENT_DEFAULT, style: 'bottom' })).toMatch(/^linear-gradient\(0deg, rgba\(83, 99, 238, 0\.6\) 0%, .* rgba\(83, 99, 238, 0\) 48%\), #0E1A27$/)
-    expect(gradientCss({ ...GRADIENT_DEFAULT, style: 'diagonal' })).toMatch(/^linear-gradient\(160deg, rgba\(83, 99, 238, 0\.7\) 0%, .* 52%\), #0E1A27$/)
     for (const style of GRADIENT_STYLES) expect(swatchCss({ ...GRADIENT_DEFAULT, style })).toBe(gradientCss({ ...GRADIENT_DEFAULT, style }))
   })
 
@@ -145,7 +145,7 @@ describe('the gradient (DESIGN.md §7, ported from the ConnAct edition)', () => 
       }
     return { brightest, qr, mean: sum / n }
   }
-  it.each(GRADIENT_STYLES)('%s is about as visible as Bottom and keeps the QR area readable', (style) => {
+  it.each(['top', 'bottom'] as const)('%s is about as visible as Bottom and keeps the QR area readable', (style) => {
     const bottom = glowStats('bottom')
     const s = glowStats(style)
     expect(s.brightest).toBeGreaterThanOrEqual(0.55)
@@ -155,18 +155,53 @@ describe('the gradient (DESIGN.md §7, ported from the ConnAct edition)', () => 
     expect(GRADIENT_GEOMETRY[style].peak).toBeLessThanOrEqual(1)
   })
 
-  it.each(GRADIENT_STYLES)('%s: plain Background where the glow has faded, Glow at its peak opacity at its start', (style) => {
+  it.each(['top', 'bottom'] as const)('%s: plain Background where the glow has faded, Glow at its peak opacity at its start', (style) => {
     const [W, H] = [1179, 2556]
     const g: Gradient = { style, base: '#000000', glow: '#FFFFFF' }
     // Strongest point of each style: the ellipse center, or the band's starting edge.
     const geo = GRADIENT_GEOMETRY[style]
-    const peak = geo.kind === 'ellipse' ? [geo.centerX * W, geo.centerY * H] : { diagonal: [0, 0], bottom: [W / 2, H] }[style as 'diagonal' | 'bottom']
-    const faded = { top: [W / 2, H], corner: [W / 2, 0], diagonal: [W, H], bottom: [W / 2, 0] }[style]
+    const peak = geo.kind === 'ellipse' ? [geo.centerX * W, geo.centerY * H] : [W / 2, H]
+    const faded = { top: [W / 2, H], bottom: [W / 2, 0] }[style]
     expect(gradientAt(g, faded[0], faded[1], W, H)).toEqual([0, 0, 0])
     expect(gradientAt(g, peak[0], peak[1], W, H)[0]).toBeCloseTo(geo.peak * 255, 1)
   })
 
   it('the default gradient keeps the content area dark: white reaches 7:1 everywhere there', () => {
     expect(worst(BRAND.white, gradientColorsIn(GRADIENT_DEFAULT, CONTENT_AREA))).toBeGreaterThanOrEqual(7)
+  })
+})
+
+describe('the Mindmash gradient (fixed, the Welcome screen look)', () => {
+  const MM: Gradient = { style: 'mindmash', base: '#FFFFFF', glow: '#FFFFFF' }
+
+  it('is the Welcome screen background exactly, whatever colors are stored with it', () => {
+    expect(gradientCss(MM)).toBe(WELCOME_BACKGROUND)
+    expect(gradientCss({ ...MM, base: '#000000', glow: '#E4002B' })).toBe(WELCOME_BACKGROUND)
+    expect(swatchCss(MM)).toBe(WELCOME_BACKGROUND)
+    expect(isCustomizableStyle('mindmash')).toBe(false)
+  })
+
+  it('computed pixels: navy where both glows have faded, the indigo peak at the top left', () => {
+    const [W, H] = [1179, 2556]
+    expect(gradientAt(MM, W * 0.5, H, W, H).map(Math.round)).toEqual([14, 26, 39])
+    expect(gradientAt(MM, -0.05 * W, -0.05 * H, W, H).map(Math.round)).toEqual([83, 99, 238])
+  })
+
+  // DESIGN.md §7: the lime glow stays weak behind the QR code (quiet zone included) and the text lines.
+  it('the lime glow behind the content stays weak, and white text and QR reach 7:1 there', () => {
+    const [W, H] = [1179, 2556]
+    const lime = MINDMASH_GRADIENT.layers[0]
+    let qrLime = 0
+    for (let y = 0.48 * H; y <= 0.78 * H; y += 10)
+      for (let x = 0.22 * W; x <= 0.78 * W; x += 10) {
+        const t = Math.hypot((x - lime.centerX * W) / (lime.radiusX * W), (y - lime.centerY * H) / (lime.radiusY * H))
+        const i = lime.stops.findIndex(([p]) => p >= t)
+        const a = i <= 0 ? (i === 0 ? lime.stops[0][1] : 0) : lime.stops[i - 1][1] + ((lime.stops[i][1] - lime.stops[i - 1][1]) * (t - lime.stops[i - 1][0])) / (lime.stops[i][0] - lime.stops[i - 1][0])
+        qrLime = Math.max(qrLime, a)
+      }
+    expect(qrLime).toBeLessThanOrEqual(0.3)
+    const t = gradient(MM)
+    expect(t.text).toBe(BRAND.white)
+    expect(worst(BRAND.white, gradientColorsIn(MM, CONTENT_AREA))).toBeGreaterThanOrEqual(7)
   })
 })

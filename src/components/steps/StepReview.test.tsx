@@ -8,7 +8,7 @@ const html = renderToStaticMarkup(
 
 describe('Step 4', () => {
   it('headline and tagline, without a full stop', () => {
-    expect(html).toMatch(/<h1 [^>]*>One last check and you’re done<\/h1>/)
+    expect(html).toMatch(/<h1 [^>]*>One last check<\/h1>/)
     expect(html).toContain('>Check the preview and edit if necessary before you save it to your phone</p>')
     expect(html).not.toContain('Save and set your wallpaper')
   })
