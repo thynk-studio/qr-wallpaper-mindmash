@@ -46,13 +46,19 @@ describe('Welcome hero card', () => {
     expect(tag).not.toContain('translateX')
   })
 
-  it('the lime badge is an empty, decorative shape; the arrow tab is decorative and always has its hairline', () => {
+  it('the lime badge is an empty, decorative shape; there is no arrow tab', () => {
     for (const theme of ['dark', 'light'] as const) {
       const html = render(theme)
-      // Empty, and the same 3.6rem square as the arrow tab, mirrored on the top edge.
-      expect(html).toMatch(/<div aria-hidden="true" class="absolute -top-\[1\.15rem\] right-5 size-\[3\.6rem\][^"]*" style="background:#C2F84B"><\/div>/)
+      expect(html).toMatch(/<div aria-hidden="true" class="absolute -top-\[1\.15rem\] right-5 [^"]*" style="background:#C2F84B"><\/div>/)
       expect(html).not.toContain('<img src="/assets/mindmash-robot')
-      expect(html).toMatch(/<div aria-hidden="true" class="pointer-events-none absolute right-5 -bottom-\[1\.15rem\][^"]*" style="outline:1px solid rgba\(255, 255, 255, 0\.15\)"><svg/)
+      expect(html).not.toMatch(/-bottom-\[1\.15rem\]|M14 5v17/)
+      // The card's top and bottom padding are the same.
+      expect(html).toMatch(/class="relative isolate [^"]* py-\[4\.5rem\] /)
     }
+  })
+
+  it('credit line: an indigo heart with a space on both sides', () => {
+    const html = render()
+    expect(html).toMatch(/Made with <svg[^>]*><path fill="#5363EE"[^>]*><\/path><\/svg> by THYNK Studio/)
   })
 })

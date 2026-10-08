@@ -12,11 +12,11 @@ type Props = {
   theme?: WelcomeTheme
 }
 
-/** Small solid lime heart for the footer, about the height of the text. */
+/** Small solid indigo heart for the footer, about the height of the text. */
 function Heart() {
   return (
     <svg viewBox="0 0 24 22" className="inline-block h-[0.95em] w-auto align-[-0.1em]" role="img" aria-label="love">
-      <path fill={WELCOME.accent} d="M12 21.6 10.3 20C4.2 14.5 0 10.7 0 6.1 0 2.6 2.7 0 6.2 0c2 0 3.9.9 5.8 2.6C13.9.9 15.8 0 17.8 0 21.3 0 24 2.6 24 6.1c0 4.6-4.2 8.4-10.3 13.9L12 21.6Z" />
+      <path fill={BRAND.indigo} d="M12 21.6 10.3 20C4.2 14.5 0 10.7 0 6.1 0 2.6 2.7 0 6.2 0c2 0 3.9.9 5.8 2.6C13.9.9 15.8 0 17.8 0 21.3 0 24 2.6 24 6.1c0 4.6-4.2 8.4-10.3 13.9L12 21.6Z" />
     </svg>
   )
 }
@@ -27,28 +27,33 @@ function Heart() {
  */
 const LOGO_TO_CARD = 'clamp(43px, 6.5vh, 56px)'
 /**
- * Top margin of the lime tag, so the visible gap between the capitals of line 2 and the capitals inside the tag equals
- * the gap between lines 1 and 2 (measured at 390 px wide, see DESIGN.md §6).
+ * Top margin of the lime tag (in the h1's em), so the visible gap between the bottom of "DESERVE" and the top of the lime
+ * shape equals the gap between lines 1 and 2 (measured in pixels, see DESIGN.md §6).
  */
-const TAG_MARGIN_TOP = '0'
+const TAG_MARGIN_TOP = 0.14
+/**
+ * Padding inside the tag (in the h1's em), so about 0.2em of the headline stays between the top of the capitals and the
+ * lime's top edge, and the same between the baseline and its bottom edge (measured in pixels).
+ */
+const TAG_PAD_TOP = 0.104
+const TAG_PAD_BOTTOM = 0.118
 /** Tag inset (in the h1's em): the side bearings of the G/D and the S, so the lime edges meet the letters' ink. */
 const TAG_INSET_LEFT = 0.074
 const TAG_INSET_RIGHT = 0.042
-/** Tag font size relative to the headline. */
-const TAG_FONT = 0.88
+/** Tag font size relative to the headline: 0.85 leaves about 0.2em of side space inside the fixed width. */
+const TAG_FONT = 0.85
 
 /**
  * The hero card (from the Figma Make design): brand blue with a ring pattern in the top right, the headline
- * "GOOD TALKS / DESERVE / A FOLLOW-UP" (the last line a lime tag), the supporting line, an empty lime badge on the top
- * edge and a black arrow tab of the same size on the bottom edge (with a hairline, so its lower part stays visible on
- * the navy page). Tag alignment rule: the h1 is only as wide as "GOOD TALKS" (its widest line); the tag fills exactly
+ * "GOOD TALKS / DESERVE / A FOLLOW-UP" (the last line a lime tag), the supporting line and an empty lime badge on the top
+ * edge. Tag alignment rule: the h1 is only as wide as "GOOD TALKS" (its widest line); the tag fills exactly
  * that width without adding to it (width 0, min-width 100 %), so the lime runs from the ink edge of the G and D to the
  * ink edge of the S, with the tag text centered inside. Looks the same in both themes.
  */
 function HeroCard() {
   return (
     <div
-      className="relative isolate rounded-[2.5rem_0_2.5rem_0] px-6 pt-[4.5rem] pb-[4.25rem] shadow-[0_1.75rem_5rem_rgba(0,0,0,0.22)] min-[480px]:px-9 min-[480px]:pb-[4.75rem] [@media(min-height:600px)_and_(max-height:759px)]:pt-[3.75rem] [@media(min-height:600px)_and_(max-height:759px)]:pb-[3rem] [@media(max-height:599px)]:pt-[3.25rem] [@media(max-height:599px)]:pb-[2.75rem]"
+      className="relative isolate rounded-[2.5rem_0_2.5rem_0] px-6 py-[4.5rem] shadow-[0_1.75rem_5rem_rgba(0,0,0,0.22)] min-[480px]:px-9 [@media(min-height:600px)_and_(max-height:759px)]:py-[3.75rem] [@media(max-height:599px)]:py-[3.25rem]"
       style={{ background: WELCOME.card }}
     >
       {/* Pattern: one ring with two soft indigo halos, clipped to the card. */}
@@ -75,10 +80,10 @@ function HeroCard() {
             marginLeft: `calc(${TAG_INSET_LEFT}em / ${TAG_FONT})`,
             background: BRAND.lime,
             fontSize: `${TAG_FONT}em`,
-            padding: '0.03em 0 0.09em',
+            padding: `calc(${TAG_PAD_TOP}em / ${TAG_FONT}) 0 calc(${TAG_PAD_BOTTOM}em / ${TAG_FONT})`,
             borderRadius: '0 0.28em 0.28em 0',
             transform: 'rotate(-0.5deg)',
-            marginTop: TAG_MARGIN_TOP,
+            marginTop: `calc(${TAG_MARGIN_TOP}em / ${TAG_FONT})`,
           }}
         >
           a follow-up
@@ -88,19 +93,8 @@ function HeroCard() {
         Your LinkedIn QR code on your lock screen makes it one scan
       </p>
 
-      {/* Lime badge on the top edge: an empty shape (decorative), the same size as the arrow tab. */}
+      {/* Lime badge on the top edge: an empty shape (decorative). */}
       <div aria-hidden="true" className="absolute -top-[1.15rem] right-5 size-[3.6rem] rounded-[1.15rem_1.15rem_0_1.15rem]" style={{ background: BRAND.lime }} />
-
-      {/* Arrow tab on the bottom edge (decorative, not a control). */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute right-5 -bottom-[1.15rem] grid size-[3.6rem] place-items-center rounded-[0_1.15rem_1.15rem_1.15rem] bg-black"
-        style={{ outline: '1px solid rgba(255, 255, 255, 0.15)' }}
-      >
-        <svg viewBox="0 0 28 28" width="28" height="28" fill="none" stroke={BRAND.lime} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M14 5v17M7 15l7 7 7-7" />
-        </svg>
-      </div>
     </div>
   )
 }
@@ -150,14 +144,17 @@ export function Welcome({ onStart, notice, theme = WELCOME_THEME }: Props) {
           <HeroCard />
         </div>
 
-        {/* Free space: at least 40 px between the arrow tab (which hangs 1.15rem below the card) and the button. */}
-        <div aria-hidden="true" className="min-h-[calc(40px+1.15rem)] flex-1" />
+        {/* Free space: at least 40 px between the card and the button. */}
+        <div aria-hidden="true" className="min-h-10 flex-1" />
 
         <button type="button" onClick={onStart} className={`${dark ? buttonPrimary.replace('border-2 border-black', 'border-0') : buttonPrimary} w-full shrink-0`}>
           Create your wallpaper
         </button>
         <p className={`mt-6 shrink-0 text-center text-[12px] leading-[16px] font-normal ${dark ? 'text-welcome-muted' : 'text-muted'}`}>
-          Made with <Heart /> by THYNK Studio
+          {/* Explicit spaces around the heart, so they never collapse. */}
+          Made with{' '}
+          <Heart />
+          {' '}by THYNK Studio
         </p>
       </div>
     </div>
