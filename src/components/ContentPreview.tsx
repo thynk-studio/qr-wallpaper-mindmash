@@ -10,6 +10,8 @@ type Props = {
   description: string
   /** Tallest the card may be, in CSS px; it then scales down as a whole (width follows the shape). */
   maxHeight?: number
+  /** With the thin border (default). Without: a plain rounded tile (the QR code on Step 1). */
+  framed?: boolean
 }
 
 /** Enough pixels for a sharp preview up to ~440 CSS px wide on a 3× screen. */
@@ -20,7 +22,7 @@ const MAX_PIXEL_WIDTH = 1320
  * full width of the form, in a thin card. No phone frame and no empty clock/button areas, so the name, QR
  * card and label are large enough to read. The Save screen keeps the full phone preview.
  */
-export function ContentPreview({ source, version, crop, description, maxHeight }: Props) {
+export function ContentPreview({ source, version, crop, description, maxHeight, framed = true }: Props) {
   const ref = useRef<HTMLCanvasElement>(null)
   const pw = crop ? Math.min(Math.round(crop.w), MAX_PIXEL_WIDTH) : 1
   const ph = crop ? Math.round((pw * crop.h) / crop.w) : 1
@@ -35,7 +37,7 @@ export function ContentPreview({ source, version, crop, description, maxHeight }
 
   return (
     <div
-      className="mx-auto max-w-full overflow-hidden rounded-card border border-line"
+      className={`mx-auto max-w-full overflow-hidden rounded-card ${framed ? 'border border-line' : ''}`}
       style={{ aspectRatio: crop ? `${crop.w} / ${crop.h}` : '4 / 5', width: maxHeight ? (maxHeight * (crop ? crop.w / crop.h : 0.8)) : '100%' }}
     >
       <canvas ref={ref} width={pw} height={ph} role="img" aria-label={description} className="block h-full w-full" />

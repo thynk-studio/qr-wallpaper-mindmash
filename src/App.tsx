@@ -229,7 +229,7 @@ export default function App() {
         url={data.url}
         onUrlChange={(url) => update({ url })}
         attempt={linkAttempt}
-        qrPreview={box && <ContentPreview source={wp.canvas} version={wp.version} crop={{ x: box.x, y: box.y, w: box.size, h: box.size }} description="" maxHeight={76} />}
+        qrPreview={box && <ContentPreview source={wp.canvas} version={wp.version} crop={{ x: box.x, y: box.y, w: box.size, h: box.size }} description="" maxHeight={112} framed={false} />}
       />
     )
   } else if (step === 2) {
