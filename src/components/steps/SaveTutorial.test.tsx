@@ -87,3 +87,32 @@ describe('post-save bottom bar', () => {
     expect(onMakeAnother).toHaveBeenCalledTimes(1)
   })
 })
+
+describe('post-save bottom bar after a cancelled save', () => {
+  const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1'
+  const ANDROID = 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/129.0 Mobile Safari/537.36'
+  afterEach(() => vi.unstubAllGlobals())
+  const bar = (ua: string, outcome: 'shared' | 'downloaded' | 'cancelled' | null) => {
+    vi.stubGlobal('navigator', { userAgent: ua, maxTouchPoints: 0 })
+    return renderToStaticMarkup(<SaveTutorialBar platform={detectPlatform()} outcome={outcome} onMakeAnother={() => {}} />)
+  }
+
+  it('iPhone, not saved yet: no OPEN PHOTOS, only MAKE ANOTHER, as on Android', () => {
+    const html = bar(IPHONE, 'cancelled')
+    expect(html).not.toContain('photos-redirect')
+    expect(html).toMatch(/^<button type="button" class="[^"]*flex-1">Make another<\/button>$/)
+  })
+
+  it.each(['shared', 'downloaded', null] as const)('iPhone, saved (%s): OPEN PHOTOS above MAKE ANOTHER', (outcome) => {
+    expect(bar(IPHONE, outcome)).toMatch(/^<div class="flex w-full flex-col gap-3"><a href="photos-redirect:\/\/"[^>]*>Open Photos<\/a><button/)
+  })
+
+  it.each(['shared', 'cancelled', null] as const)('Android (%s): MAKE ANOTHER only, unchanged', (outcome) => {
+    expect(bar(ANDROID, outcome)).toMatch(/^<button type="button" class="[^"]*flex-1">Make another<\/button>$/)
+  })
+
+  it('the not-saved box uses the SAVE_ERROR colors; SAVE AGAIN keeps the primary style', () => {
+    const html = render({ platform: 'ios', outcome: 'cancelled', onSaveAgain: () => {} })
+    expect(html).toMatch(/<div role="status" class="[^"]*border[^"]*" style="border-color:#FF5C4D;background:#FED0CB"><p class="[^"]*" style="color:#FF5C4D">Your image has not been saved yet\.<\/p><button type="button" class="[^"]*border-2 border-black bg-accent[^"]*">Save again<\/button>/)
+  })
+})

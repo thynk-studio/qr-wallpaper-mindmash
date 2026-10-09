@@ -316,7 +316,7 @@ export default function App() {
       </button>
     )
   } else if (view.done) {
-    bar = <SaveTutorialBar platform={platform} onMakeAnother={() => go({ step: 1 })} />
+    bar = <SaveTutorialBar platform={platform} outcome={saveOutcome} onMakeAnother={() => go({ step: 1 })} />
   } else if (step === 1) {
     // The first step has no Back: Next alone, full width.
     bar = (

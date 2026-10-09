@@ -223,6 +223,16 @@ export const MINDMASH_GRADIENT: { base: string; layers: readonly GlowLayer[] } =
 export const GRADIENT_DEFAULT = { style: 'mindmash', base: BRAND.navy, glow: BRAND.indigo } as const
 
 
+/**
+ * The note on the post-save screen when the image was not saved ("Your image has not been saved yet", after a cancelled
+ * share): only that box. Text and border are separate tokens so either can change on its own.
+ */
+export const SAVE_ERROR = {
+  border: '#FF5C4D',
+  text: '#FF5C4D',
+  background: '#FED0CB',
+} as const
+
 /* ---------- Preview (phone mockup on steps 2–4) ---------- */
 
 export const PREVIEW = {
@@ -281,6 +291,18 @@ export const WALLPAPER_CONTRAST_CHECKS: ContrastCheck[] = [
   { name: 'Black text, QR and label on Off-white', fg: WALLPAPER.textDark, bg: WALLPAPER_OFF_WHITE, min: 4.5 },
   { name: 'White text and QR on the gradient Background (navy)', fg: WALLPAPER.textLight, bg: GRADIENT_DEFAULT.base, min: 4.5 },
   { name: 'Lime label on the gradient Background (navy)', fg: WALLPAPER.label, bg: GRADIENT_DEFAULT.base, min: 4.5 },
+]
+
+/**
+ * ACCEPTED EXCEPTION, NEEDS THE OWNER'S DECISION: the save error box colors as specified fall below the usual minimums
+ * (text 4.5:1, border 3:1). They are listed here with their measured ratios so the test reports them, and they are NOT
+ * part of UI_CONTRAST_CHECKS (which must pass). Measured: text #FF5C4D on #FED0CB 2.19:1, border #FF5C4D on #FED0CB
+ * 2.19:1 (2.77:1 against the page).
+ */
+export const ACCEPTED_CONTRAST_EXCEPTIONS: (ContrastCheck & { measured: number })[] = [
+  { name: 'Save error box: text on its background', fg: SAVE_ERROR.text, bg: SAVE_ERROR.background, min: 4.5, measured: 2.19 },
+  { name: 'Save error box: border on its background', fg: SAVE_ERROR.border, bg: SAVE_ERROR.background, min: 3, measured: 2.19 },
+  { name: 'Save error box: border on the page', fg: SAVE_ERROR.border, bg: UI.page, min: 3, measured: 2.77 },
 ]
 
 /* ---------- CSS variables ---------- */

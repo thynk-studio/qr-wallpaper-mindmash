@@ -1,5 +1,6 @@
 import { useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import type { Platform } from '../../lib/screenSize'
+import { SAVE_ERROR } from '../../config/tokens'
 import type { SaveOutcome } from '../../lib/share'
 import { buttonPrimary, buttonSecondary, focusRing, stepTitle } from '../styles'
 
@@ -104,8 +105,10 @@ export function SaveTutorial({ platform, outcome = null, onSaveAgain, saving = f
         Set it as your lock screen
       </h1>
       {cancelled && (
-        <div role="status" className="flex flex-col gap-3 rounded-card border border-danger bg-surface p-4">
-          <p className="text-[15px] leading-[1.45] font-semibold text-ink">Your image has not been saved yet.</p>
+        <div role="status" className="flex flex-col gap-3 rounded-card border p-4" style={{ borderColor: SAVE_ERROR.border, background: SAVE_ERROR.background }}>
+          <p className="text-[15px] leading-[1.45] font-semibold" style={{ color: SAVE_ERROR.text }}>
+            Your image has not been saved yet.
+          </p>
           {onSaveAgain && (
             <button type="button" className={`${buttonPrimary} w-full`} onClick={onSaveAgain} disabled={saving}>
               {saving ? 'Preparing…' : 'Save again'}
@@ -152,16 +155,18 @@ export function SaveTutorial({ platform, outcome = null, onSaveAgain, saving = f
 export const PHOTOS_URL = 'photos-redirect://'
 
 /**
- * The bottom bar of the post-save screen. iPhone (platform 'ios', the detection the tutorial already uses): OPEN PHOTOS
- * (primary, a link) above MAKE ANOTHER (secondary), stacked, 12 px apart. Android and computers: MAKE ANOTHER only.
+ * The bottom bar of the post-save screen. iPhone (platform 'ios', the detection the tutorial already uses) after a save:
+ * OPEN PHOTOS (primary, a link) above MAKE ANOTHER (secondary), stacked, 12 px apart. Not saved yet (a cancelled
+ * share), Android and computers: MAKE ANOTHER only, as one full-width button.
  */
-export function SaveTutorialBar({ platform, onMakeAnother }: { platform: Platform; onMakeAnother: () => void }) {
+export function SaveTutorialBar({ platform, outcome = null, onMakeAnother }: { platform: Platform; outcome?: SaveOutcome | null; onMakeAnother: () => void }) {
+  const showPhotos = platform === 'ios' && outcome !== 'cancelled'
   const makeAnother = (
-    <button type="button" className={`${buttonSecondary} ${platform === 'ios' ? 'w-full' : 'flex-1'}`} onClick={onMakeAnother}>
+    <button type="button" className={`${buttonSecondary} ${showPhotos ? 'w-full' : 'flex-1'}`} onClick={onMakeAnother}>
       Make another
     </button>
   )
-  if (platform !== 'ios') return makeAnother
+  if (!showPhotos) return makeAnother
   return (
     <div className="flex w-full flex-col gap-3">
       <a href={PHOTOS_URL} rel="noopener" className={`${buttonPrimary} w-full`}>

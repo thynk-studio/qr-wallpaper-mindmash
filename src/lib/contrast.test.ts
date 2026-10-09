@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { BRAND, GLOW_STOPS, GRADIENT_DEFAULT, GRADIENT_GEOMETRY, GRADIENT_STYLE_NAMES, GRADIENT_STYLES, isCustomizableStyle, MINDMASH_GRADIENT, UI_CONTRAST_CHECKS, WALLPAPER_BLACK, WALLPAPER_CHARCOAL, WALLPAPER_CONTRAST_CHECKS, WALLPAPER_OFF_WHITE, WALLPAPER_PRESETS, WELCOME_BACKGROUND, UI } from '../config/tokens'
+import { ACCEPTED_CONTRAST_EXCEPTIONS, BRAND, GLOW_STOPS, GRADIENT_DEFAULT, GRADIENT_GEOMETRY, GRADIENT_STYLE_NAMES, GRADIENT_STYLES, isCustomizableStyle, MINDMASH_GRADIENT, UI_CONTRAST_CHECKS, WALLPAPER_BLACK, WALLPAPER_CHARCOAL, WALLPAPER_CONTRAST_CHECKS, WALLPAPER_OFF_WHITE, WALLPAPER_PRESETS, WELCOME_BACKGROUND, UI } from '../config/tokens'
 import { CONTENT_AREA, gradientAt, gradientColorsIn, gradientCss, swatchCss, themeFor, wallpaperTheme, type Gradient } from './background'
 import { contrastRatio, normalizeHex, qrGate } from './contrast'
 
@@ -16,6 +16,18 @@ describe('contrast math', () => {
     expect(normalizeHex('c2f84b')).toBe('#C2F84B')
     expect(normalizeHex('#abc')).toBe('#AABBCC')
     expect(normalizeHex('#12345')).toBeNull()
+  })
+})
+
+// ACCEPTED EXCEPTION, NEEDS THE OWNER'S DECISION (tokens.ts): the save error box colors as specified. The test pins the
+// measured ratios and that they are below the minimum, so a change is noticed; it does not lower any threshold.
+describe('accepted contrast exceptions (owner decision pending)', () => {
+  it.each(ACCEPTED_CONTRAST_EXCEPTIONS)('$name ($fg on $bg) measures $measured:1, below $min:1', ({ fg, bg, min, measured }) => {
+    expect(contrastRatio(fg, bg)).toBeCloseTo(measured, 2)
+    expect(contrastRatio(fg, bg)).toBeLessThan(min)
+  })
+  it('none of them is in the list that must pass', () => {
+    for (const e of ACCEPTED_CONTRAST_EXCEPTIONS) expect(UI_CONTRAST_CHECKS.some((c) => c.fg === e.fg && c.bg === e.bg)).toBe(false)
   })
 })
 
