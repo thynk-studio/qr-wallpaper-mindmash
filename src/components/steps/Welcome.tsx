@@ -12,11 +12,14 @@ type Props = {
   theme?: WelcomeTheme
 }
 
-/** Small solid indigo heart for the footer, about the height of the text. */
+/**
+ * Small solid lime heart for the footer, about the height of the text. Explicit width (the 24 × 22 shape at 0.95em),
+ * so every browser sizes it the same, and a little margin on both sides on top of the spaces around it.
+ */
 function Heart() {
   return (
-    <svg viewBox="0 0 24 22" className="inline-block h-[0.95em] w-auto align-[-0.1em]" role="img" aria-label="love">
-      <path fill={BRAND.indigo} d="M12 21.6 10.3 20C4.2 14.5 0 10.7 0 6.1 0 2.6 2.7 0 6.2 0c2 0 3.9.9 5.8 2.6C13.9.9 15.8 0 17.8 0 21.3 0 24 2.6 24 6.1c0 4.6-4.2 8.4-10.3 13.9L12 21.6Z" />
+    <svg viewBox="0 0 24 22" className="mx-[0.1em] inline-block h-[0.95em] w-[1.04em] align-[-0.1em]" role="img" aria-label="love">
+      <path fill={WELCOME.accent} d="M12 21.6 10.3 20C4.2 14.5 0 10.7 0 6.1 0 2.6 2.7 0 6.2 0c2 0 3.9.9 5.8 2.6C13.9.9 15.8 0 17.8 0 21.3 0 24 2.6 24 6.1c0 4.6-4.2 8.4-10.3 13.9L12 21.6Z" />
     </svg>
   )
 }

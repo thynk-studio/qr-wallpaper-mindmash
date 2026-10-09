@@ -57,8 +57,8 @@ describe('Welcome hero card', () => {
     }
   })
 
-  it('credit line: an indigo heart with a space on both sides', () => {
+  it('credit line: a lime heart with a space on both sides', () => {
     const html = render()
-    expect(html).toMatch(/Made with <svg[^>]*><path fill="#5363EE"[^>]*><\/path><\/svg> by THYNK Studio/)
+    expect(html).toMatch(/Made with <svg[^>]*class="mx-\[0\.1em\][^"]*"[^>]*><path fill="#C2F84B"[^>]*><\/path><\/svg> by THYNK Studio/)
   })
 })
