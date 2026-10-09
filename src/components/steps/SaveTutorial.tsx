@@ -29,7 +29,7 @@ const STEPS: Record<Tab, { title: string; items: ReactNode[]; tips: string[] }> 
         Tap <b>Share</b>, then <b>Use as Wallpaper</b>.
       </>,
       <>
-        Adjust with two fingers until the whole wallpaper is visible and centered.
+        Adjust the wallpaper with two fingers to fit your screen.
       </>,
       <>
         Tap <b>Add</b> and set it as your <b>Lock Screen</b>.

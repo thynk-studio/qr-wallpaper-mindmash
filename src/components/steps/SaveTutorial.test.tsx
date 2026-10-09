@@ -26,6 +26,7 @@ describe('post-save screen', () => {
 
   it('iPhone: only the iPhone steps, no tabs', () => {
     const html = render({ platform: 'ios', outcome: 'shared' })
+    expect(html).toContain('Adjust the wallpaper with two fingers to fit your screen.')
     expect(html).toContain('Use as Wallpaper')
     expect(html).not.toContain('Files › Downloads')
     expect(html).not.toContain('role="tablist"')
