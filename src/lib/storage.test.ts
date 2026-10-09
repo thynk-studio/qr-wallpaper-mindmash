@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { backgroundSummary, backgroundValue, DEFAULT_BACKGROUND, DEFAULT_BG, normalizeBackground, parseBackground, parseGradient } from './background'
+import { backgroundValue, DEFAULT_BACKGROUND, DEFAULT_BG, normalizeBackground, parseBackground, parseGradient } from './background'
 import { clearData, loadData, saveData, type SavedData } from './storage'
 
 const store = new Map<string, string>()
@@ -76,23 +76,16 @@ describe('stored backgrounds', () => {
     expect(parseGradient({ style: 'mindmash', base: '#202020', glow: '#E4002B' })).toEqual({ style: 'mindmash', base: '#202020', glow: '#E4002B' })
   })
 
-  it('Step 4 summary: the gradient style, the preset name, or the hex for a custom color', () => {
-    const sum = (v: string) => backgroundSummary(parseBackground(v)!)
-    expect(sum('gradient:mindmash:#0E1A27:#5363EE')).toBe('Gradient, Default')
-    expect(sum('gradient:bottom:#0E1A27:#5363EE')).toBe('Gradient, Custom')
-    expect(['#191919', '#212121', '#E3E3E3', '#5363EE'].map(sum)).toEqual(['Black', 'Charcoal', 'Off-white', '#5363EE'])
-    // Earlier preset values are custom colors now.
-    expect(['#000000', '#F5F4EF', '#100F10', '#1E1E1E'].map(sum)).toEqual(['#000000', '#F5F4EF', '#100F10', '#1E1E1E'])
-  })
-
   it.each(['top', 'corner', 'diagonal'])('migration: a stored %s gradient becomes the default (Mindmash)', (style) => {
     expect(normalizeBackground(`gradient:${style}:#202020:#E4002B`)).toBe('gradient:mindmash:#0E1A27:#5363EE')
     expect(normalizeBackground(`gradient:${style}:#0E1A27:#5363EE`)).toBe('gradient:mindmash:#0E1A27:#5363EE')
   })
 
-  it('migration: earlier solid values stay valid as they are (#000000, #F5F4EF, a solid indigo)', () => {
+  it('migration: earlier solid values stay valid as they are (#000000, #F5F4EF, #100F10, #1E1E1E, a solid indigo)', () => {
     expect(normalizeBackground('#000000')).toBe('#000000')
     expect(normalizeBackground('#F5F4EF')).toBe('#F5F4EF')
+    expect(normalizeBackground('#100F10')).toBe('#100F10')
+    expect(normalizeBackground('#1E1E1E')).toBe('#1E1E1E')
     expect(normalizeBackground('#5363EE')).toBe('#5363EE')
     expect(normalizeBackground('#5363ee')).toBe('#5363EE')
   })

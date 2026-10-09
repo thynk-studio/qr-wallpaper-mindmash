@@ -13,7 +13,7 @@ import { SIZE_PRESETS } from './config/presets'
 import { useKeyboardViewport } from './hooks/useKeyboardViewport'
 import { useStepHistory } from './hooks/useStepHistory'
 import { useWallpaper } from './hooks/useWallpaper'
-import { backgroundSummary, DEFAULT_BACKGROUND, DEFAULT_BG, normalizeBackground, parseBackground, parseGradient, wallpaperTheme } from './lib/background'
+import { DEFAULT_BACKGROUND, DEFAULT_BG, normalizeBackground, parseBackground, parseGradient, wallpaperTheme } from './lib/background'
 import { GRADIENT_DEFAULT } from './config/tokens'
 import { qrGate } from './lib/contrast'
 import { isCompact } from './lib/keyboard'
@@ -215,12 +215,12 @@ export default function App() {
     return { x: Math.max(0, (W - tile) / 2 - m), y: top, w: Math.min(W, tile + 2 * m), h: Math.min(H - top, r.contentBottom - r.contentTop + 2 * m) }
   })()
 
-  // Summary rows on the Save step; the link and background rows show their current value.
+  // Summary rows on the Save step; only the link row shows its current value.
   const linkName = normalizeLinkedIn(data.url)
   const rows: SummaryRow[] = [
     { label: 'LinkedIn profile URL', step: 1, value: linkName.ok ? `linkedin.com/in/${linkName.name}` : 'Not added' },
     { label: 'Profile details', step: 2 },
-    { label: 'Background', step: 3, value: backgroundSummary(bg) },
+    { label: 'Background', step: 3 },
   ]
 
   let screen

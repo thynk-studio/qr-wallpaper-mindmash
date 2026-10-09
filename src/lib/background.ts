@@ -1,4 +1,4 @@
-import { GLOW_STOPS, GRADIENT_DEFAULT, GRADIENT_GEOMETRY, GRADIENT_STYLE_NAMES, GRADIENT_STYLES, MINDMASH_GRADIENT, WALLPAPER, WALLPAPER_PRESETS, withAlpha, type GlowLayer, type GradientStyle } from '../config/tokens'
+import { GLOW_STOPS, GRADIENT_DEFAULT, GRADIENT_GEOMETRY, GRADIENT_STYLES, MINDMASH_GRADIENT, WALLPAPER, withAlpha, type GlowLayer, type GradientStyle } from '../config/tokens'
 import { contrastRatio, normalizeHex } from './contrast'
 
 /**
@@ -51,12 +51,6 @@ export const DEFAULT_BG = backgroundValue(DEFAULT_BACKGROUND)
 export function normalizeBackground(value: unknown): string | null {
   const bg = parseBackground(value)
   return bg ? backgroundValue(bg) : null
-}
-
-/** The Background row on Step 4: "Gradient, Top", or the preset name (Black, Charcoal, Off-white), or the hex. */
-export function backgroundSummary(bg: Background): string {
-  if (bg.kind === 'gradient') return `Gradient, ${GRADIENT_STYLE_NAMES[bg.style]}`
-  return WALLPAPER_PRESETS.find((p) => p.value === bg.hex)?.name ?? bg.hex
 }
 
 /** Saved gradient settings, or null if invalid (then the defaults apply). */
