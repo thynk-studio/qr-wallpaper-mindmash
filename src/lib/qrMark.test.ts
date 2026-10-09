@@ -86,7 +86,7 @@ const hex = (rgb: number[]) => '#' + rgb.map((v) => v.toString(16).padStart(2, '
  * The pixel-inverted decode reads indigo at every size. Scan indigo with a real phone before the pitch.
  */
 const CASES: { name: string; bg: string; modules: string; inverted: boolean; jsqrBoth: boolean }[] = [
-  { name: 'Black (#100F10)', bg: WALLPAPER_BLACK, modules: BRAND.white, inverted: true, jsqrBoth: true },
+  { name: 'Black (#191919)', bg: WALLPAPER_BLACK, modules: BRAND.white, inverted: true, jsqrBoth: true },
   { name: 'a custom pure black', bg: BRAND.black, modules: BRAND.white, inverted: true, jsqrBoth: true },
   { name: 'Charcoal', bg: WALLPAPER_CHARCOAL, modules: BRAND.white, inverted: true, jsqrBoth: true },
   { name: 'a custom indigo', bg: BRAND.indigo, modules: BRAND.white, inverted: true, jsqrBoth: false },

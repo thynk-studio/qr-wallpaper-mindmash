@@ -142,12 +142,12 @@ export function withAlpha(hex: string, alpha: number): string {
 }
 
 /**
- * The solid wallpaper presets, the ConnAct edition's values (its Black, Charcoal and CleanWhite) under this edition's
- * names. Wallpaper colors only: the app's own colors (UI.page #F5F4EF, BRAND.black for UI text and borders) stay
- * separate and unchanged.
+ * The solid wallpaper presets (Black #191919, Charcoal #212121, Off-white #E3E3E3, as chosen by the client; Off-white is
+ * the ConnAct edition's CleanWhite). Wallpaper colors only: the app's own colors (UI.page #F5F4EF, BRAND.black for UI
+ * text and borders) stay separate and unchanged.
  */
-export const WALLPAPER_BLACK = '#100F10'
-export const WALLPAPER_CHARCOAL = '#1E1E1E'
+export const WALLPAPER_BLACK = '#191919'
+export const WALLPAPER_CHARCOAL = '#212121'
 export const WALLPAPER_OFF_WHITE = '#E3E3E3'
 
 /**

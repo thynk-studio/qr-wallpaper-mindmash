@@ -30,7 +30,7 @@ describe('interface tokens meet WCAG AA', () => {
 
 describe('wallpaper colors (DESIGN.md §7)', () => {
   it('offers Black, Charcoal, Off-white and the gradient (indigo, lime and white only as custom colors)', () => {
-    expect(WALLPAPER_PRESETS.map((p) => `${p.name} ${p.value}`)).toEqual(['Black #100F10', 'Charcoal #1E1E1E', 'Off-white #E3E3E3', 'Gradient gradient'])
+    expect(WALLPAPER_PRESETS.map((p) => `${p.name} ${p.value}`)).toEqual(['Black #191919', 'Charcoal #212121', 'Off-white #E3E3E3', 'Gradient gradient'])
     // The wallpaper Off-white is its own token; the app page color stays as it was.
     expect(UI.page).toBe('#F5F4EF')
   })

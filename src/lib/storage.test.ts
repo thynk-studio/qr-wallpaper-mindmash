@@ -80,9 +80,9 @@ describe('stored backgrounds', () => {
     const sum = (v: string) => backgroundSummary(parseBackground(v)!)
     expect(sum('gradient:mindmash:#0E1A27:#5363EE')).toBe('Gradient, Default')
     expect(sum('gradient:bottom:#0E1A27:#5363EE')).toBe('Gradient, Custom')
-    expect(['#100F10', '#1E1E1E', '#E3E3E3', '#5363EE'].map(sum)).toEqual(['Black', 'Charcoal', 'Off-white', '#5363EE'])
+    expect(['#191919', '#212121', '#E3E3E3', '#5363EE'].map(sum)).toEqual(['Black', 'Charcoal', 'Off-white', '#5363EE'])
     // Earlier preset values are custom colors now.
-    expect(['#000000', '#F5F4EF'].map(sum)).toEqual(['#000000', '#F5F4EF'])
+    expect(['#000000', '#F5F4EF', '#100F10', '#1E1E1E'].map(sum)).toEqual(['#000000', '#F5F4EF', '#100F10', '#1E1E1E'])
   })
 
   it.each(['top', 'corner', 'diagonal'])('migration: a stored %s gradient becomes the default (Mindmash)', (style) => {
