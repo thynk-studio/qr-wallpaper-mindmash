@@ -1,32 +1,41 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { hashFor, isComplete, isView, LAST_STEP, parseHash, resolveView, type FlowData, type View } from '../lib/flow'
+import { hashFor, initialView, isView, parseHash, resolveView, type FlowData, type NavigationType, type View } from '../lib/flow'
 
 export type Direction = 'forward' | 'back'
 
 /**
  * One browser history entry per screen, so the browser back button and the iOS
  * swipe-back gesture move between steps instead of leaving the app.
- * Reloading keeps the current screen (history.state and the URL hash survive a reload).
- * A fresh visit with complete saved data opens the Save screen, with the steps behind it in history.
+ * Reloading (and Back or Forward into the page) keeps the current screen (history.state and the URL hash survive).
+ * A fresh open always starts at Welcome, whatever the hash and the saved data (initialView in flow.ts).
  */
 export function useStepHistory(data: FlowData) {
   const dataRef = useRef(data)
   dataRef.current = data
 
-  const [view, setView] = useState<View>(() => {
-    const fromState = isView(window.history.state) ? window.history.state : null
-    const fromHash = parseHash(window.location.hash)
-    const returning = !fromState && fromHash.step === 0 && isComplete(data)
-    return resolveView(fromState ?? (returning ? { step: LAST_STEP, idx: 0 } : { ...fromHash, idx: 0 }), data)
+  // Decided once, on the first render: a fresh open starts at Welcome (see initialView).
+  const [start] = useState(() => {
+    const entry = performance.getEntriesByType?.('navigation')[0] as PerformanceNavigationTiming | undefined
+    return initialView({ navType: (entry?.type as NavigationType) ?? null, state: window.history.state, hash: window.location.hash, data })
   })
+  const [view, setView] = useState<View>(start.view)
   const [direction, setDirection] = useState<Direction>('forward')
   const viewRef = useRef(view)
   viewRef.current = view
 
-  // First load without our own history state (fresh visit or a shared #step link):
-  // build the entries behind the current step, so "back" walks through the steps.
+  // First load. A fresh open: Welcome, with the plain link in the address bar (the hash removed). Otherwise, without our
+  // own history state (a reload of a #step link): build the entries behind the current step, so "back" walks through
+  // the steps.
   useEffect(() => {
+    // Welcome's own entry keeps the plain link; steps keep their hash.
+    const urlFor = (v: View) => (v.step === 0 ? window.location.pathname + window.location.search : hashFor(v))
     const existing = window.history.state
+    if (start.clearHash) {
+      // React may run this twice in development: the second time the entry is already Welcome's.
+      window.history.replaceState({ step: 0, idx: 0 }, '', urlFor({ step: 0 }))
+      setView({ step: 0, idx: 0 })
+      return
+    }
     if (isView(existing)) {
       // Reload, or React running this twice in development: keep the entry's position.
       const v = { ...resolveView(existing, dataRef.current), idx: existing.idx ?? 0 }
@@ -35,7 +44,7 @@ export function useStepHistory(data: FlowData) {
       return
     }
     const target = view
-    window.history.replaceState({ step: 0, idx: 0 }, '', hashFor({ step: 0 }))
+    window.history.replaceState({ step: 0, idx: 0 }, '', urlFor({ step: 0 }))
     for (let s = 1; s <= target.step; s++) {
       const v: View = s === target.step ? { ...target, idx: s } : { step: s as View['step'], idx: s }
       window.history.pushState(v, '', hashFor(v))

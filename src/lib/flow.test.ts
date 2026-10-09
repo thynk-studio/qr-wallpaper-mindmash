@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { hashFor, isComplete, LAST_STEP, parseHash, progressFor, PROGRESS_TOTAL, qrContent, resolveStep, resolveView, stepComplete, viewAfterSave, type FlowData } from './flow'
+import { hashFor, initialView, LAST_STEP, parseHash, progressFor, PROGRESS_TOTAL, qrContent, resolveStep, resolveView, stepComplete, viewAfterSave, type FlowData } from './flow'
 
 const empty: FlowData = { url: '', name: '', title: '', company: '', bg: '#000000' }
 const withLink = { ...empty, url: 'jane-doe' }
@@ -19,11 +19,6 @@ describe('step completion and navigation', () => {
     expect(stepComplete(1, empty)).toBe(false)
     expect(stepComplete(1, withLink)).toBe(true)
     expect(stepComplete(1, { ...empty, url: 'https://wa.me/4915112345678' })).toBe(false)
-  })
-  it('a returning visitor with a valid link is complete (name is optional)', () => {
-    expect(isComplete(empty)).toBe(false)
-    expect(isComplete(withLink)).toBe(true)
-    expect(isComplete(complete)).toBe(true)
   })
   it('step 2 has no required fields', () => {
     expect(stepComplete(2, withLink)).toBe(true)
@@ -71,5 +66,34 @@ describe('progress label and bar', () => {
     expect(viewAfterSave()).toEqual({ step: 4, done: true })
     expect(hashFor(viewAfterSave())).toBe('#done')
     expect(parseHash('#done')).toEqual({ step: 4, done: true })
+  })
+})
+
+describe('first view on load', () => {
+  const welcome = { view: { step: 0, idx: 0 }, clearHash: true }
+
+  it('a fresh open with no hash shows Welcome', () => {
+    expect(initialView({ navType: 'navigate', state: null, hash: '', data: empty })).toEqual(welcome)
+    // No navigation entry at all counts as a fresh open.
+    expect(initialView({ navType: null, state: null, hash: '', data: complete })).toEqual(welcome)
+  })
+
+  it('a fresh open with #step-4 (or #4) shows Welcome and clears the hash, also with saved complete data', () => {
+    expect(initialView({ navType: 'navigate', state: null, hash: '#step-4', data: complete })).toEqual(welcome)
+    expect(initialView({ navType: 'navigate', state: null, hash: '#4', data: complete })).toEqual(welcome)
+  })
+
+  it('a fresh open with #done and saved complete data shows Welcome, even if the tab kept a history state', () => {
+    expect(initialView({ navType: 'navigate', state: null, hash: '#done', data: complete })).toEqual(welcome)
+    expect(initialView({ navType: 'navigate', state: { step: 4, done: true, idx: 5 }, hash: '#done', data: complete })).toEqual(welcome)
+  })
+
+  it('a reload on Step 3 stays on Step 3 (from the history entry, or from the hash)', () => {
+    expect(initialView({ navType: 'reload', state: { step: 3, idx: 3 }, hash: '#step-3', data: complete })).toEqual({ view: { step: 3, idx: 3 }, clearHash: false })
+    expect(initialView({ navType: 'reload', state: null, hash: '#step-3', data: complete })).toEqual({ view: { step: 3, idx: 0 }, clearHash: false })
+  })
+
+  it('Back into the page from Step 2 lands on the Step 1 entry it left', () => {
+    expect(initialView({ navType: 'back_forward', state: { step: 1, idx: 1 }, hash: '#step-1', data: empty })).toEqual({ view: { step: 1, idx: 1 }, clearHash: false })
   })
 })

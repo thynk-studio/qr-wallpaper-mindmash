@@ -27,9 +27,6 @@ export function qrContent(d: Pick<FlowData, 'url'>): string | null {
 /** Only the link is required; name, title and company are optional (a QR-only wallpaper is fine). */
 export const stepComplete = (step: Step, d: FlowData): boolean => (step === 1 ? qrContent(d) !== null : true)
 
-/** A valid link is all a wallpaper needs: a returning visitor with one goes straight to the Save screen. */
-export const isComplete = (d: FlowData): boolean => stepComplete(1, d)
-
 /** A requested step, moved back to the first incomplete one if earlier steps are missing. */
 export function resolveStep(requested: Step, d: FlowData): Step {
   for (const s of [1, 2] as const) if (requested > s && !stepComplete(s, d)) return s
@@ -59,6 +56,20 @@ export function parseHash(hash: string): View {
 
 export function isView(v: unknown): v is View {
   return !!v && typeof v === 'object' && typeof (v as View).step === 'number' && (v as View).step >= 0 && (v as View).step <= LAST_STEP
+}
+
+/** How the page was loaded (PerformanceNavigationTiming.type); null when the browser reports nothing. */
+export type NavigationType = 'navigate' | 'reload' | 'back_forward' | 'prerender' | null
+
+/**
+ * The first view when the page loads. A fresh open (typed or tapped link, a new tab, or no navigation entry) always
+ * starts at Welcome, whatever hash the URL has; the hash is then cleared (`clearHash`). A reload or Back/Forward into
+ * the page keeps the step: the history entry's own view, or the one in the hash. Saved data never skips Welcome; it
+ * only prefills the steps.
+ */
+export function initialView({ navType, state, hash, data }: { navType: NavigationType; state: unknown; hash: string; data: FlowData }): { view: View; clearHash: boolean } {
+  if (navType === null || navType === 'navigate' || navType === 'prerender') return { view: { step: 0, idx: 0 }, clearHash: true }
+  return { view: resolveView(isView(state) ? state : { ...parseHash(hash), idx: 0 }, data), clearHash: false }
 }
 
 /** A view that is allowed with the current data (can't open Review without a link, etc.). */
