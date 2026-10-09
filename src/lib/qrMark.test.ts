@@ -142,6 +142,27 @@ describe('rendered wallpapers scan, with the center mark', () => {
 })
 
 describe('label and layout on the rendered wallpaper', () => {
+  // The text sits closer to the QR code (GAP_TEXT_TO_QR, about 30 % less than before); the QR code and the label keep
+  // the place they had with the full GAP_TO_QR (values measured on the 1179 × 2556 iPhone wallpaper before the change).
+  it('iPhone: the last text line ends 39 px above the QR area; the QR code and label did not move', () => {
+    const { W, data, result } = render(BRAND.black)
+    expect(result.qrBox.y).toBe(1308)
+    expect(result.labelInk.top).toBeCloseTo(1980.9, 1)
+    let lastInk = -1
+    // A row counts as ink when at least 2 pixels are near white (channel sum within 120 of white).
+    for (let y = Math.round(result.safeTop); y < result.qrBox.y; y++) {
+      let n = 0
+      for (let x = Math.round(W * 0.2); x < W * 0.8; x++) {
+        const i = (y * W + x) * 4
+        if (765 - data.data[i] - data.data[i + 1] - data.data[i + 2] < 120) n++
+      }
+      if (n >= 2) lastInk = y
+    }
+    expect(result.qrBox.y - lastInk - 1).toBe(39)
+    // Still well clear of the clock zone.
+    expect(result.contentTop - result.safeTop).toBeGreaterThan(100)
+  })
+
   it.each([
     ['iPhone', SIZE_PRESETS.iphone],
     ['short phone', SIZE_PRESETS.android],

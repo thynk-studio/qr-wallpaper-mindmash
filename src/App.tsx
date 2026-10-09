@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ContentPreview } from './components/ContentPreview'
 import { PhoneFrame } from './components/PhoneFrame'
 import { PreviewDialog } from './components/PreviewDialog'
-import { SaveTutorial } from './components/steps/SaveTutorial'
+import { SaveTutorial, SaveTutorialBar } from './components/steps/SaveTutorial'
 import { COMPANY_MAX, NAME_MAX, StepAbout, TITLE_MAX } from './components/steps/StepAbout'
 import { StepBackground } from './components/steps/StepBackground'
 import { StepLink } from './components/steps/StepLink'
@@ -316,11 +316,7 @@ export default function App() {
       </button>
     )
   } else if (view.done) {
-    bar = (
-      <button type="button" className={`${buttonSecondary} flex-1`} onClick={() => go({ step: 1 })}>
-        Make another
-      </button>
-    )
+    bar = <SaveTutorialBar platform={platform} onMakeAnother={() => go({ step: 1 })} />
   } else if (step === 1) {
     // The first step has no Back: Next alone, full width.
     bar = (

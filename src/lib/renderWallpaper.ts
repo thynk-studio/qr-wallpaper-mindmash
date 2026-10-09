@@ -474,15 +474,19 @@ export function renderWallpaper(ctx: CanvasRenderingContext2D, W: number, H: num
   let darkModules = false
   const { stack, fit } = fitStack(ctx, W, available, input, () => darkModules)
 
-  // Centered between the clock and the bottom buttons.
-  const contentTop = zoneTop + Math.max(0, (available - stack.height) / 2)
+  // Centered between the clock and the bottom buttons (with the full GAP_TO_QR). Then the text above the QR code moves
+  // down, closer to it (GAP_TEXT_TO_QR); the QR code and the label stay where they are. QR code only: nothing moves.
+  const centeredTop = zoneTop + Math.max(0, (available - stack.height) / 2)
+  const qrIndex = stack.blocks.findIndex((b) => b.qr)
+  const textShift = qrIndex > 0 ? available * L.SPACE * (L.GAP_TO_QR - L.GAP_TEXT_TO_QR) * fit.gap : 0
   const placed: { block: Block; y: number }[] = []
-  let y = contentTop
-  for (const b of stack.blocks) {
+  let y = centeredTop
+  for (const [i, b] of stack.blocks.entries()) {
     y += b.gapBefore
-    placed.push({ block: b, y })
+    placed.push({ block: b, y: i < qrIndex ? y + textShift : y })
     y += b.height
   }
+  const contentTop = placed[0].y
 
   // Colors from the pixels actually behind the content (DESIGN.md §7): every text line and the whole QR area,
   // quiet zone included, decide white or black; the label's own pixels decide lime.

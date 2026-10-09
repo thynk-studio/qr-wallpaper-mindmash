@@ -1,6 +1,8 @@
 import { renderToStaticMarkup } from 'react-dom/server'
-import { describe, expect, it } from 'vitest'
-import { SaveTutorial } from './SaveTutorial'
+import { isValidElement, type ReactElement } from 'react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { detectPlatform } from '../../lib/screenSize'
+import { PHOTOS_URL, SaveTutorial, SaveTutorialBar } from './SaveTutorial'
 
 const render = (props: Parameters<typeof SaveTutorial>[0]) => renderToStaticMarkup(<SaveTutorial {...props} />)
 const NOT_SAVED = 'Your image has not been saved yet.'
@@ -40,5 +42,48 @@ describe('post-save screen', () => {
     const html = render({ platform: 'other', outcome: 'downloaded' })
     expect(html).toContain('role="tablist"')
     expect(html).toContain('Send the image to your phone first')
+  })
+})
+
+describe('post-save bottom bar', () => {
+  const UA = {
+    iPhone: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1',
+    Android: 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/129.0 Mobile Safari/537.36',
+    desktop: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/129.0 Safari/537.36',
+  }
+  afterEach(() => vi.unstubAllGlobals())
+  const bar = (ua: string) => {
+    vi.stubGlobal('navigator', { userAgent: ua, maxTouchPoints: 0 })
+    return renderToStaticMarkup(<SaveTutorialBar platform={detectPlatform()} onMakeAnother={() => {}} />)
+  }
+
+  it('iPhone: OPEN PHOTOS (a link to the Photos app) above MAKE ANOTHER, 12 px apart', () => {
+    const html = bar(UA.iPhone)
+    expect(PHOTOS_URL).toBe('photos-redirect://')
+    expect(html).toMatch(/^<div class="flex w-full flex-col gap-3"><a href="photos-redirect:\/\/" rel="noopener" class="[^"]*h-\[52px\][^"]*focus-visible:outline-2[^"]*">Open Photos<\/a><button type="button" class="[^"]*">Make another<\/button><\/div>$/)
+  })
+
+  it.each([['Android', UA.Android], ['desktop', UA.desktop]])('%s: only MAKE ANOTHER, as before', (_, ua) => {
+    const html = bar(ua)
+    expect(html).not.toContain('Open Photos')
+    expect(html).not.toContain('photos-redirect')
+    expect(html).toMatch(/^<button type="button" class="[^"]*flex-1">Make another<\/button>$/)
+  })
+
+  // MAKE ANOTHER calls its handler in both layouts (the element's own onClick, without a DOM).
+  it.each(['ios', 'android', 'other'] as const)('%s: MAKE ANOTHER starts over', (platform) => {
+    const onMakeAnother = vi.fn()
+    const find = (el: unknown): ReactElement<{ onClick?: () => void; children?: unknown }> | null => {
+      if (!isValidElement(el)) return null
+      const props = el.props as { children?: unknown; onClick?: () => void }
+      if (el.type === 'button' && props.children === 'Make another') return el as ReactElement<{ onClick?: () => void }>
+      for (const c of [props.children].flat()) {
+        const hit = find(c)
+        if (hit) return hit
+      }
+      return null
+    }
+    find(SaveTutorialBar({ platform, onMakeAnother }))!.props.onClick!()
+    expect(onMakeAnother).toHaveBeenCalledTimes(1)
   })
 })

@@ -1,7 +1,7 @@
 import { useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import type { Platform } from '../../lib/screenSize'
 import type { SaveOutcome } from '../../lib/share'
-import { buttonPrimary, focusRing, stepTitle } from '../styles'
+import { buttonPrimary, buttonSecondary, focusRing, stepTitle } from '../styles'
 
 type Props = {
   platform: Platform
@@ -144,6 +144,30 @@ export function SaveTutorial({ platform, outcome = null, onSaveAgain, saving = f
           </div>
         </>
       )}
+    </div>
+  )
+}
+
+/** Opens the Photos app on iPhone (the first tutorial step). A plain link, so it is a direct tap; if nothing opens, the page stays. */
+export const PHOTOS_URL = 'photos-redirect://'
+
+/**
+ * The bottom bar of the post-save screen. iPhone (platform 'ios', the detection the tutorial already uses): OPEN PHOTOS
+ * (primary, a link) above MAKE ANOTHER (secondary), stacked, 12 px apart. Android and computers: MAKE ANOTHER only.
+ */
+export function SaveTutorialBar({ platform, onMakeAnother }: { platform: Platform; onMakeAnother: () => void }) {
+  const makeAnother = (
+    <button type="button" className={`${buttonSecondary} ${platform === 'ios' ? 'w-full' : 'flex-1'}`} onClick={onMakeAnother}>
+      Make another
+    </button>
+  )
+  if (platform !== 'ios') return makeAnother
+  return (
+    <div className="flex w-full flex-col gap-3">
+      <a href={PHOTOS_URL} rel="noopener" className={`${buttonPrimary} w-full`}>
+        Open Photos
+      </a>
+      {makeAnother}
     </div>
   )
 }
