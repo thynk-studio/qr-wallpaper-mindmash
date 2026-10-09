@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { BRAND, CHARCOAL, GLOW_STOPS, GRADIENT_DEFAULT, GRADIENT_GEOMETRY, GRADIENT_STYLES, isCustomizableStyle, MINDMASH_GRADIENT, OFF_WHITE, UI_CONTRAST_CHECKS, WALLPAPER_CONTRAST_CHECKS, WALLPAPER_PRESETS, WELCOME_BACKGROUND } from '../config/tokens'
+import { BRAND, GLOW_STOPS, GRADIENT_DEFAULT, GRADIENT_GEOMETRY, GRADIENT_STYLE_NAMES, GRADIENT_STYLES, isCustomizableStyle, MINDMASH_GRADIENT, UI_CONTRAST_CHECKS, WALLPAPER_BLACK, WALLPAPER_CHARCOAL, WALLPAPER_CONTRAST_CHECKS, WALLPAPER_OFF_WHITE, WALLPAPER_PRESETS, WELCOME_BACKGROUND, UI } from '../config/tokens'
 import { CONTENT_AREA, gradientAt, gradientColorsIn, gradientCss, swatchCss, themeFor, wallpaperTheme, type Gradient } from './background'
 import { contrastRatio, normalizeHex, qrGate } from './contrast'
 
@@ -30,15 +30,19 @@ describe('interface tokens meet WCAG AA', () => {
 
 describe('wallpaper colors (DESIGN.md §7)', () => {
   it('offers Black, Charcoal, Off-white and the gradient (indigo, lime and white only as custom colors)', () => {
-    expect(WALLPAPER_PRESETS.map((p) => `${p.name} ${p.value}`)).toEqual(['Black #000000', 'Charcoal #1E1E1E', 'Off-white #F5F4EF', 'Gradient gradient'])
+    expect(WALLPAPER_PRESETS.map((p) => `${p.name} ${p.value}`)).toEqual(['Black #100F10', 'Charcoal #1E1E1E', 'Off-white #E3E3E3', 'Gradient gradient'])
+    // The wallpaper Off-white is its own token; the app page color stays as it was.
+    expect(UI.page).toBe('#F5F4EF')
   })
 
   // Text color = QR module color (no card): the theme's `text` is both.
   it.each([
-    ['black', BRAND.black, BRAND.white, BRAND.lime],
-    ['Charcoal', CHARCOAL, BRAND.white, BRAND.lime],
+    ['Black', WALLPAPER_BLACK, BRAND.white, BRAND.lime],
+    ['Charcoal', WALLPAPER_CHARCOAL, BRAND.white, BRAND.lime],
     ['a custom indigo', BRAND.indigo, BRAND.white, BRAND.white],
-    ['Off-white', OFF_WHITE, BRAND.black, BRAND.black],
+    ['Off-white', WALLPAPER_OFF_WHITE, BRAND.black, BRAND.black],
+    ['an earlier black (#000000, now a custom color)', '#000000', BRAND.white, BRAND.lime],
+    ['an earlier Off-white (#F5F4EF, now a custom color)', '#F5F4EF', BRAND.black, BRAND.black],
     ['a custom white', BRAND.white, BRAND.black, BRAND.black],
     ['a custom lime', BRAND.lime, BRAND.black, BRAND.black],
   ])('on %s: text and QR %s, label %s', (_, bg, text, label) => {
@@ -48,8 +52,8 @@ describe('wallpaper colors (DESIGN.md §7)', () => {
     expect(t.light).toBe(text === BRAND.black)
   })
 
-  it('the default gradient (Top, navy, indigo glow) gives white text, a white QR code and a lime label', () => {
-    expect(GRADIENT_DEFAULT).toEqual({ style: 'top', base: '#0E1A27', glow: '#5363EE' })
+  it('the default gradient (Mindmash) gives white text, a white QR code and a lime label', () => {
+    expect(GRADIENT_DEFAULT).toEqual({ style: 'mindmash', base: '#0E1A27', glow: '#5363EE' })
     const t = gradient(GRADIENT_DEFAULT)
     expect(t.text).toBe(BRAND.white)
     expect(t.label).toBe(BRAND.lime)
@@ -112,11 +116,11 @@ describe('wallpaper colors (DESIGN.md §7)', () => {
 })
 
 describe('the gradient (DESIGN.md §7, ported from the ConnAct edition)', () => {
-  it('keeps ConnAct\'s stop positions; the default (Top) has its stronger Mindmash glow', () => {
+  it('keeps ConnAct\'s stop positions; the styles are Custom (Bottom) and Default (Mindmash), in that order', () => {
     expect(GLOW_STOPS.map(([p]) => p)).toEqual([0, 0.22, 0.45, 0.7, 1])
-    expect(gradientCss(GRADIENT_DEFAULT)).toBe(
-      'radial-gradient(150% 70% at 20% -8%, rgba(83, 99, 238, 0.75) 0%, rgba(83, 99, 238, 0.4554) 22%, rgba(83, 99, 238, 0.2143) 45%, rgba(83, 99, 238, 0.0804) 70%, rgba(83, 99, 238, 0) 100%), #0E1A27',
-    )
+    expect(GRADIENT_STYLES).toEqual(['bottom', 'mindmash'])
+    expect(GRADIENT_STYLE_NAMES).toEqual({ bottom: 'Custom', mindmash: 'Default' })
+    expect(gradientCss(GRADIENT_DEFAULT)).toBe(WELCOME_BACKGROUND)
   })
 
   it('bands use the CSS direction and reach; the chip and thumbnails are exactly the wallpaper gradient', () => {
@@ -124,8 +128,7 @@ describe('the gradient (DESIGN.md §7, ported from the ConnAct edition)', () => 
     for (const style of GRADIENT_STYLES) expect(swatchCss({ ...GRADIENT_DEFAULT, style })).toBe(gradientCss({ ...GRADIENT_DEFAULT, style }))
   })
 
-  // DESIGN.md §7: every style puts about as much glow on screen as Bottom (mean within 10 %; brightest point 0.55–0.75,
-  // Diagonal's 0.7 sits in the top-left corner, behind the clock), and the QR area (x 22–78 %, y 48–78 %) stays readable:
+  // DESIGN.md §7: Bottom's glow (brightest point 0.55–0.75), and the QR area (x 22–78 %, y 48–78 %) stays readable:
   // glow at most 0.25 there. Whether that is readable is decided by the scan tests and the contrast gate.
   const QR_AREA_MAX_GLOW = 0.25
   const glowStats = (style: (typeof GRADIENT_STYLES)[number]) => {
@@ -145,25 +148,19 @@ describe('the gradient (DESIGN.md §7, ported from the ConnAct edition)', () => 
       }
     return { brightest, qr, mean: sum / n }
   }
-  it.each(['top', 'bottom'] as const)('%s is about as visible as Bottom and keeps the QR area readable', (style) => {
-    const bottom = glowStats('bottom')
-    const s = glowStats(style)
+  it('Bottom is clearly visible and keeps the QR area readable', () => {
+    const s = glowStats('bottom')
     expect(s.brightest).toBeGreaterThanOrEqual(0.55)
     expect(s.brightest).toBeLessThanOrEqual(0.75)
-    expect(s.mean).toBeGreaterThanOrEqual(bottom.mean * 0.9)
     expect(s.qr).toBeLessThanOrEqual(QR_AREA_MAX_GLOW)
-    expect(GRADIENT_GEOMETRY[style].peak).toBeLessThanOrEqual(1)
+    expect(GRADIENT_GEOMETRY.bottom.peak).toBeLessThanOrEqual(1)
   })
 
-  it.each(['top', 'bottom'] as const)('%s: plain Background where the glow has faded, Glow at its peak opacity at its start', (style) => {
+  it('Bottom: plain Background where the glow has faded (top edge), Glow at its peak opacity at the bottom edge', () => {
     const [W, H] = [1179, 2556]
-    const g: Gradient = { style, base: '#000000', glow: '#FFFFFF' }
-    // Strongest point of each style: the ellipse center, or the band's starting edge.
-    const geo = GRADIENT_GEOMETRY[style]
-    const peak = geo.kind === 'ellipse' ? [geo.centerX * W, geo.centerY * H] : [W / 2, H]
-    const faded = { top: [W / 2, H], bottom: [W / 2, 0] }[style]
-    expect(gradientAt(g, faded[0], faded[1], W, H)).toEqual([0, 0, 0])
-    expect(gradientAt(g, peak[0], peak[1], W, H)[0]).toBeCloseTo(geo.peak * 255, 1)
+    const g: Gradient = { style: 'bottom', base: '#000000', glow: '#FFFFFF' }
+    expect(gradientAt(g, W / 2, 0, W, H)).toEqual([0, 0, 0])
+    expect(gradientAt(g, W / 2, H, W, H)[0]).toBeCloseTo(GRADIENT_GEOMETRY.bottom.peak * 255, 1)
   })
 
   it('the default gradient keeps the content area dark: white reaches 7:1 everywhere there', () => {

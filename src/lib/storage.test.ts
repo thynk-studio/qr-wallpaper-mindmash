@@ -10,7 +10,7 @@ const localStorage = {
 }
 ;(globalThis as { window?: unknown }).window = { localStorage }
 
-const data: SavedData = { url: 'danielakun', name: 'Daniela', title: '', company: '', bg: 'gradient:top:#0E1A27:#5363EE', gradient: { style: 'top', base: '#0E1A27', glow: '#5363EE' }, qrOnly: true }
+const data: SavedData = { url: 'danielakun', name: 'Daniela', title: '', company: '', bg: 'gradient:bottom:#0E1A27:#5363EE', gradient: { style: 'bottom', base: '#0E1A27', glow: '#5363EE' }, qrOnly: true }
 
 describe('storage', () => {
   beforeEach(() => store.clear())
@@ -30,16 +30,15 @@ describe('storage', () => {
 })
 
 describe('stored backgrounds', () => {
-  it('the default is the gradient: style Top, Background navy, Glow indigo', () => {
-    expect(DEFAULT_BG).toBe('gradient:top:#0E1A27:#5363EE')
+  it('the default is the Mindmash gradient', () => {
+    expect(DEFAULT_BG).toBe('gradient:mindmash:#0E1A27:#5363EE')
   })
 
   it('round-trips solids and gradients canonically', () => {
     expect(normalizeBackground('c2f84b')).toBe('#C2F84B')
     expect(normalizeBackground('#F5F4EF')).toBe('#F5F4EF')
     expect(normalizeBackground('gradient:bottom:#0e1a27:#5363ee')).toBe('gradient:bottom:#0E1A27:#5363EE')
-    for (const style of ['top', 'bottom'] as const)
-      expect(parseBackground(`gradient:${style}:#FFFFFF:#EEEEEE`)).toEqual({ kind: 'gradient', style, base: '#FFFFFF', glow: '#EEEEEE' })
+    expect(parseBackground('gradient:bottom:#FFFFFF:#EEEEEE')).toEqual({ kind: 'gradient', style: 'bottom', base: '#FFFFFF', glow: '#EEEEEE' })
     expect(backgroundValue(parseBackground(DEFAULT_BG)!)).toBe(DEFAULT_BG)
   })
 
@@ -58,12 +57,12 @@ describe('stored backgrounds', () => {
   ])('rejects %j; the app then falls back to the default gradient', (value) => {
     expect(parseBackground(value)).toBeNull()
     expect(normalizeBackground(value)).toBeNull()
-    expect(DEFAULT_BACKGROUND).toEqual({ kind: 'gradient', style: 'top', base: '#0E1A27', glow: '#5363EE' })
+    expect(DEFAULT_BACKGROUND).toEqual({ kind: 'gradient', style: 'mindmash', base: '#0E1A27', glow: '#5363EE' })
   })
 
   it('reads the remembered gradient, or nothing if it is invalid', () => {
     expect(parseGradient({ style: 'bottom', base: '#000', glow: 'c2f84b' })).toEqual({ style: 'bottom', base: '#000000', glow: '#C2F84B' })
-    expect(parseGradient({ style: 'diagonal', base: '#000', glow: 'c2f84b' })).toBeNull()
+    for (const style of ['top', 'corner', 'diagonal']) expect(parseGradient({ style, base: '#000', glow: 'c2f84b' })).toBeNull()
     expect(parseGradient({ style: 'spiral', base: '#000000', glow: '#FFFFFF' })).toBeNull()
     expect(parseGradient({ base: '#000000', glowTopLeft: '#FFFFFF', glowRight: '#000000' })).toBeNull()
     expect(parseGradient('gradient:top:#000000:#FFFFFF')).toBeNull()
@@ -73,21 +72,27 @@ describe('stored backgrounds', () => {
     expect(parseBackground('gradient:mindmash:#FFFFFF:#E4002B')).toEqual({ kind: 'gradient', style: 'mindmash', base: '#0E1A27', glow: '#5363EE' })
     expect(normalizeBackground('gradient:mindmash:#ffffff:#e4002b')).toBe('gradient:mindmash:#0E1A27:#5363EE')
     expect(backgroundValue({ kind: 'gradient', style: 'mindmash', base: '#FFFFFF', glow: '#000000' })).toBe('gradient:mindmash:#0E1A27:#5363EE')
-    // The remembered settings keep the user's colors, so Top or Bottom gets them back.
+    // The remembered settings keep the user's colors, so Custom (Bottom) gets them back.
     expect(parseGradient({ style: 'mindmash', base: '#202020', glow: '#E4002B' })).toEqual({ style: 'mindmash', base: '#202020', glow: '#E4002B' })
   })
 
   it('Step 4 summary: the gradient style, the preset name, or the hex for a custom color', () => {
     const sum = (v: string) => backgroundSummary(parseBackground(v)!)
-    expect(sum('gradient:mindmash:#0E1A27:#5363EE')).toBe('Gradient, Mindmash')
-    expect(sum('gradient:top:#202020:#E4002B')).toBe('Gradient, Top')
-    expect(sum('gradient:bottom:#0E1A27:#5363EE')).toBe('Gradient, Bottom')
-    expect(['#000000', '#1E1E1E', '#F5F4EF', '#5363EE'].map(sum)).toEqual(['Black', 'Charcoal', 'Off-white', '#5363EE'])
+    expect(sum('gradient:mindmash:#0E1A27:#5363EE')).toBe('Gradient, Default')
+    expect(sum('gradient:bottom:#0E1A27:#5363EE')).toBe('Gradient, Custom')
+    expect(['#100F10', '#1E1E1E', '#E3E3E3', '#5363EE'].map(sum)).toEqual(['Black', 'Charcoal', 'Off-white', '#5363EE'])
+    // Earlier preset values are custom colors now.
+    expect(['#000000', '#F5F4EF'].map(sum)).toEqual(['#000000', '#F5F4EF'])
   })
 
-  it('migration: a stored Corner or Diagonal gradient becomes the default (Top, navy, indigo); a solid indigo stays', () => {
-    expect(normalizeBackground('gradient:corner:#202020:#E4002B')).toBe('gradient:top:#0E1A27:#5363EE')
-    expect(normalizeBackground('gradient:diagonal:#0E1A27:#5363EE')).toBe('gradient:top:#0E1A27:#5363EE')
+  it.each(['top', 'corner', 'diagonal'])('migration: a stored %s gradient becomes the default (Mindmash)', (style) => {
+    expect(normalizeBackground(`gradient:${style}:#202020:#E4002B`)).toBe('gradient:mindmash:#0E1A27:#5363EE')
+    expect(normalizeBackground(`gradient:${style}:#0E1A27:#5363EE`)).toBe('gradient:mindmash:#0E1A27:#5363EE')
+  })
+
+  it('migration: earlier solid values stay valid as they are (#000000, #F5F4EF, a solid indigo)', () => {
+    expect(normalizeBackground('#000000')).toBe('#000000')
+    expect(normalizeBackground('#F5F4EF')).toBe('#F5F4EF')
     expect(normalizeBackground('#5363EE')).toBe('#5363EE')
     expect(normalizeBackground('#5363ee')).toBe('#5363EE')
   })

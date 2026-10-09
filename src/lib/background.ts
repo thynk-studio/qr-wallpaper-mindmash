@@ -11,13 +11,13 @@ export type Gradient = { style: GradientStyle; base: string; glow: string }
 /**
  * A wallpaper background, stored as a string:
  * - "#RRGGBB": a solid color
- * - "gradient:top:#0E1A27:#5363EE": a gradient (style, Background, Glow)
+ * - "gradient:bottom:#0E1A27:#5363EE": a gradient (style, Background, Glow)
  */
 export type Background = { kind: 'solid'; hex: string } | ({ kind: 'gradient' } & Gradient)
 
 const isStyle = (v: unknown): v is GradientStyle => GRADIENT_STYLES.includes(v as GradientStyle)
-/** Styles of earlier versions: a stored background in one of them becomes the default gradient. */
-const RETIRED_STYLES = ['corner', 'diagonal']
+/** Styles of earlier versions: a stored background in one of them becomes the default gradient (Mindmash). */
+const RETIRED_STYLES = ['top', 'corner', 'diagonal']
 
 /** The preselected background, and what any invalid stored value falls back to: the default gradient. */
 export const DEFAULT_BACKGROUND: Background = { kind: 'gradient', ...GRADIENT_DEFAULT }
@@ -85,12 +85,7 @@ export function gradientCss(g: Gradient): string {
     const css = [...MINDMASH_GRADIENT.layers].reverse().map((l) => `radial-gradient(${pct(l.radiusX)} ${pct(l.radiusY)} at ${pct(l.centerX)} ${pct(l.centerY)}, ${l.stops.map(([p, a]) => `${withAlpha(l.color, a)} ${pct(p)}`).join(', ')})`)
     return [...css, MINDMASH_GRADIENT.base].join(', ')
   }
-  const list = stops(g.style)
-  if (geo.kind === 'ellipse') {
-    const cs = list.map(([p, a]) => `${withAlpha(g.glow, +a.toFixed(4))} ${pct(p)}`).join(', ')
-    return `radial-gradient(${pct(geo.radiusX)} ${pct(geo.radiusY)} at ${pct(geo.centerX)} ${pct(geo.centerY)}, ${cs}), ${g.base}`
-  }
-  const cs = list.map(([p, a]) => `${withAlpha(g.glow, +a.toFixed(4))} ${pct(p * geo.reach)}`).join(', ')
+  const cs = stops(g.style).map(([p, a]) => `${withAlpha(g.glow, +a.toFixed(4))} ${pct(p * geo.reach)}`).join(', ')
   return `linear-gradient(${geo.direction}deg, ${cs}), ${g.base}`
 }
 
@@ -154,20 +149,15 @@ export function fillBackground(ctx: CanvasRenderingContext2D, W: number, H: numb
   }
   ctx.fillStyle = bg.base
   ctx.fillRect(0, 0, W, H)
-  const list = stops(bg.style)
-  if (geo.kind === 'ellipse') {
-    fillEllipse(ctx, W, H, geo, list, bg.glow)
-  } else {
-    // Same geometry as a CSS gradient in this direction: through the center, long enough to reach the corners.
-    const a = (geo.direction * Math.PI) / 180
-    const dx = Math.sin(a)
-    const dy = -Math.cos(a)
-    const half = (Math.abs(W * dx) + Math.abs(H * dy)) / 2
-    const g = ctx.createLinearGradient(W / 2 - dx * half, H / 2 - dy * half, W / 2 + dx * half, H / 2 + dy * half)
-    for (const [at, al] of list) g.addColorStop(at * geo.reach, withAlpha(bg.glow, al))
-    ctx.fillStyle = g
-    ctx.fillRect(0, 0, W, H)
-  }
+  // Same geometry as a CSS gradient in this direction: through the center, long enough to reach the corners.
+  const a = (geo.direction * Math.PI) / 180
+  const dx = Math.sin(a)
+  const dy = -Math.cos(a)
+  const half = (Math.abs(W * dx) + Math.abs(H * dy)) / 2
+  const g = ctx.createLinearGradient(W / 2 - dx * half, H / 2 - dy * half, W / 2 + dx * half, H / 2 + dy * half)
+  for (const [at, al] of stops(bg.style)) g.addColorStop(at * geo.reach, withAlpha(bg.glow, al))
+  ctx.fillStyle = g
+  ctx.fillRect(0, 0, W, H)
   dither(ctx, W, H)
 }
 
@@ -196,16 +186,12 @@ export function gradientAt(g: Gradient, x: number, y: number, W: number, H: numb
   const geo = GRADIENT_GEOMETRY[g.style]
   if (geo.kind === 'layers')
     return MINDMASH_GRADIENT.layers.reduce<Rgb>((under, l: GlowLayer) => over(under, rgb(l.color), glowAlpha(l.stops, ellipseT(l, x, y, W, H))), rgb(MINDMASH_GRADIENT.base))
-  let t: number
-  if (geo.kind === 'ellipse') {
-    t = ellipseT(geo, x, y, W, H)
-  } else {
-    const a = (geo.direction * Math.PI) / 180
-    const dx = Math.sin(a)
-    const dy = -Math.cos(a)
-    const half = (Math.abs(W * dx) + Math.abs(H * dy)) / 2
-    t = ((x - W / 2) * dx + (y - H / 2) * dy + half) / (2 * half) / geo.reach
-  }
+  // A straight fade in the style's CSS direction (Bottom: from the bottom edge upward).
+  const a = (geo.direction * Math.PI) / 180
+  const dx = Math.sin(a)
+  const dy = -Math.cos(a)
+  const half = (Math.abs(W * dx) + Math.abs(H * dy)) / 2
+  const t = ((x - W / 2) * dx + (y - H / 2) * dy + half) / (2 * half) / geo.reach
   return over(rgb(g.base), rgb(g.glow), glowAlpha(stops(g.style), t))
 }
 

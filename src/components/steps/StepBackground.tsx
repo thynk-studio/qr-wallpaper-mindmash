@@ -99,11 +99,11 @@ const COLOR_CHIPS = [
 
 /**
  * Step 3 (ported from the ConnAct edition): preview, one row of options (Black, Charcoal, Off-white, Gradient, Custom),
- * and one card with "Solid" (one color) and "Gradient": a Style row (Top, Bottom, Mindmash) and two color chips,
- * Background and Glow. Mindmash is fixed (the Welcome screen look), so the color chips hide while it is selected; the
- * user's Background and Glow stay saved and come back with Top or Bottom. The card follows the choice: a solid swatch
+ * and one card with "Solid" (one color) and "Gradient": a Style row with two named tiles, Custom (Bottom) and Default
+ * (Mindmash), and two color chips, Background and Glow. Default is fixed (the Welcome screen look), so the color chips
+ * hide while it is selected; the user's Background and Glow stay saved and come back with Custom. The card follows the choice: a solid swatch
  * shows Solid, the gradient swatch shows Gradient with its saved style and colors. Custom opens the mode used last
- * (Solid if that was the fixed Mindmash gradient).
+ * (Solid if that was the fixed Default gradient).
  */
 export function StepBackground({ value, gradient, onChange, onGradientChange, qrGate, qrMarkSkipped, preview, previewMaxHeight }: Props) {
   const hexRef = useRef<HTMLInputElement>(null)
@@ -233,8 +233,8 @@ export function StepBackground({ value, gradient, onChange, onGradientChange, qr
           <>
             <div ref={gradientControlsRef} className="flex flex-col gap-2 [@media(max-height:650px)]:gap-1.5">
               <span className={smallLabel}>Style</span>
-              {/* 44 px square tiles (each named for screen readers), spread across the full width. */}
-              <div role="group" aria-label="Gradient style" className="flex justify-between">
+              {/* 44 px square tiles with their names below, from the left. */}
+              <div role="group" aria-label="Gradient style" className="flex gap-4">
                 {GRADIENT_STYLES.map((st) => {
                   const on = gradient.style === st
                   return (
@@ -244,13 +244,15 @@ export function StepBackground({ value, gradient, onChange, onGradientChange, qr
                       aria-pressed={on}
                       aria-label={`Gradient style ${GRADIENT_STYLE_NAMES[st]}`}
                       onClick={() => applyGradient({ ...gradient, style: st })}
-                      className={`size-11 rounded-[10px] ${focusRing}`}
+                      className={`${optionClass} ${on ? 'text-ink' : 'text-muted'}`}
                     >
                       <span
                         aria-hidden="true"
                         className={`block size-11 rounded-[10px] border border-chip-line ${on ? 'outline-2 outline-offset-2 outline-selected' : ''}`}
                         style={{ background: swatchCss({ ...gradient, style: st }) }}
                       />
+                      {/* The name below the tile, styled like the chip names (GRADIENT_STYLE_NAMES: Custom, Default). */}
+                      {GRADIENT_STYLE_NAMES[st]}
                     </button>
                   )
                 })}

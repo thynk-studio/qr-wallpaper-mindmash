@@ -141,29 +141,34 @@ export function withAlpha(hex: string, alpha: number): string {
   return `rgba(${[1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(', ')}, ${alpha})`
 }
 
-/** Wallpaper Off-white: the app's page color, as a light preset. */
-export const OFF_WHITE = UI.page
-
-/** Wallpaper Charcoal: the ConnAct edition's value (the Bits & Pretzels edition has no Charcoal). */
-export const CHARCOAL = '#1E1E1E'
+/**
+ * The solid wallpaper presets, the ConnAct edition's values (its Black, Charcoal and CleanWhite) under this edition's
+ * names. Wallpaper colors only: the app's own colors (UI.page #F5F4EF, BRAND.black for UI text and borders) stay
+ * separate and unchanged.
+ */
+export const WALLPAPER_BLACK = '#100F10'
+export const WALLPAPER_CHARCOAL = '#1E1E1E'
+export const WALLPAPER_OFF_WHITE = '#E3E3E3'
 
 /**
  * The chip row on step 3 (plus Custom), in this order. Solid values are stored as "#RRGGBB"; "gradient" stands for the
- * current gradient (style, Background and Glow). Indigo, lime and white are custom colors only.
+ * current gradient (style, Background and Glow). Indigo, lime and white are custom colors only, and so are earlier
+ * preset values (#000000, #F5F4EF): still valid, shown as the custom color.
  */
 export const WALLPAPER_PRESETS = [
-  { name: 'Black', value: BRAND.black },
-  { name: 'Charcoal', value: CHARCOAL },
-  { name: 'Off-white', value: OFF_WHITE },
+  { name: 'Black', value: WALLPAPER_BLACK },
+  { name: 'Charcoal', value: WALLPAPER_CHARCOAL },
+  { name: 'Off-white', value: WALLPAPER_OFF_WHITE },
   { name: 'Gradient', value: 'gradient' },
 ] as const
 
 /* ---------- Gradient (ported from the ConnAct edition: same styles, geometry and stops) ---------- */
 
-/** Gradient styles, in the order shown on step 3. Top and Bottom take the user's colors; Mindmash is fixed. */
-export const GRADIENT_STYLES = ['top', 'bottom', 'mindmash'] as const
+/** Gradient styles, in the order shown on step 3. Bottom takes the user's colors; Mindmash is fixed. */
+export const GRADIENT_STYLES = ['bottom', 'mindmash'] as const
 export type GradientStyle = (typeof GRADIENT_STYLES)[number]
-export const GRADIENT_STYLE_NAMES: Record<GradientStyle, string> = { top: 'Top', bottom: 'Bottom', mindmash: 'Mindmash' }
+/** The names shown below the style tiles and in the Step 4 summary ("Gradient, Custom"). Change them here only. */
+export const GRADIENT_STYLE_NAMES: Record<GradientStyle, string> = { bottom: 'Custom', mindmash: 'Default' }
 /** Styles with a Background and Glow the user can change. */
 export const isCustomizableStyle = (style: GradientStyle) => style !== 'mindmash'
 
@@ -184,15 +189,12 @@ export const GLOW_STOPS = [
  * Style geometry, as fractions of the wallpaper, and each style's Glow peak. Ported from ConnAct, then made stronger
  * (DESIGN.md §7, deliberately different from ConnAct): mean glow opacity about 0.1, brightest point 0.55 to 0.75, and the
  * QR area stays readable (glow opacity at most 0.25 there; the QR scan tests, text colors and contrast gate decide).
- * - top ("ellipse"): an elliptical glow centered above the top left, 150 % of the width × 70 % of the height, peak 0.75
- *   (ConnAct: 130 % × 45 %, peak 0.28).
  * - bottom ("band"): a straight fade from the bottom edge upward (CSS 0°); `reach`: how far the fade goes, as a share of
  *   the full distance (unchanged from ConnAct). Peak 0.6.
  * - mindmash ("layers"): fixed colors, the Welcome screen's background (MINDMASH_GRADIENT). Its `peak` is the indigo
  *   glow's.
  */
 export const GRADIENT_GEOMETRY = {
-  top: { kind: 'ellipse', radiusX: 1.5, radiusY: 0.7, centerX: 0.2, centerY: -0.08, peak: 0.75 },
   bottom: { kind: 'band', direction: 0, reach: 0.48, peak: 0.6 },
   mindmash: { kind: 'layers', peak: 1 },
 } as const
@@ -214,8 +216,11 @@ export const MINDMASH_GRADIENT: { base: string; layers: readonly GlowLayer[] } =
   ],
 }
 
-/** The preselected wallpaper (DESIGN.md §7): style Top, navy Background, indigo Glow. */
-export const GRADIENT_DEFAULT = { style: 'top', base: BRAND.navy, glow: BRAND.indigo } as const
+/**
+ * The preselected wallpaper (DESIGN.md §7): the Mindmash gradient. Its base and glow are the colors Custom (Bottom) starts
+ * with: navy Background, indigo Glow.
+ */
+export const GRADIENT_DEFAULT = { style: 'mindmash', base: BRAND.navy, glow: BRAND.indigo } as const
 
 
 /* ---------- Preview (phone mockup on steps 2–4) ---------- */
@@ -269,11 +274,11 @@ export const UI_CONTRAST_CHECKS: ContrastCheck[] = [
 ]
 
 export const WALLPAPER_CONTRAST_CHECKS: ContrastCheck[] = [
-  { name: 'White text and QR on black', fg: WALLPAPER.textLight, bg: BRAND.black, min: 4.5 },
-  { name: 'Lime label on black', fg: WALLPAPER.label, bg: BRAND.black, min: 4.5 },
-  { name: 'White text and QR on Charcoal', fg: WALLPAPER.textLight, bg: CHARCOAL, min: 4.5 },
-  { name: 'Lime label on Charcoal', fg: WALLPAPER.label, bg: CHARCOAL, min: 4.5 },
-  { name: 'Black text, QR and label on Off-white', fg: WALLPAPER.textDark, bg: OFF_WHITE, min: 4.5 },
+  { name: 'White text and QR on Black', fg: WALLPAPER.textLight, bg: WALLPAPER_BLACK, min: 4.5 },
+  { name: 'Lime label on Black', fg: WALLPAPER.label, bg: WALLPAPER_BLACK, min: 4.5 },
+  { name: 'White text and QR on Charcoal', fg: WALLPAPER.textLight, bg: WALLPAPER_CHARCOAL, min: 4.5 },
+  { name: 'Lime label on Charcoal', fg: WALLPAPER.label, bg: WALLPAPER_CHARCOAL, min: 4.5 },
+  { name: 'Black text, QR and label on Off-white', fg: WALLPAPER.textDark, bg: WALLPAPER_OFF_WHITE, min: 4.5 },
   { name: 'White text and QR on the gradient Background (navy)', fg: WALLPAPER.textLight, bg: GRADIENT_DEFAULT.base, min: 4.5 },
   { name: 'Lime label on the gradient Background (navy)', fg: WALLPAPER.label, bg: GRADIENT_DEFAULT.base, min: 4.5 },
 ]
