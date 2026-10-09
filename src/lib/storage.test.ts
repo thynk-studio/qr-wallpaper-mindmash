@@ -81,11 +81,13 @@ describe('stored backgrounds', () => {
     expect(normalizeBackground(`gradient:${style}:#0E1A27:#5363EE`)).toBe('gradient:mindmash:#0E1A27:#5363EE')
   })
 
-  it('migration: earlier solid values stay valid as they are (#000000, #F5F4EF, #100F10, #1E1E1E, a solid indigo)', () => {
+  it('migration: earlier solid values stay valid as they are (#000000, #F5F4EF, #100F10, #1E1E1E, #212121, #E3E3E3, a solid indigo)', () => {
     expect(normalizeBackground('#000000')).toBe('#000000')
     expect(normalizeBackground('#F5F4EF')).toBe('#F5F4EF')
     expect(normalizeBackground('#100F10')).toBe('#100F10')
     expect(normalizeBackground('#1E1E1E')).toBe('#1E1E1E')
+    expect(normalizeBackground('#212121')).toBe('#212121')
+    expect(normalizeBackground('#E3E3E3')).toBe('#E3E3E3')
     expect(normalizeBackground('#5363EE')).toBe('#5363EE')
     expect(normalizeBackground('#5363ee')).toBe('#5363EE')
   })

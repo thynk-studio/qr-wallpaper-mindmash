@@ -142,13 +142,13 @@ export function withAlpha(hex: string, alpha: number): string {
 }
 
 /**
- * The solid wallpaper presets (Black #191919, Charcoal #212121, Off-white #E3E3E3, as chosen by the client; Off-white is
- * the ConnAct edition's CleanWhite). Wallpaper colors only: the app's own colors (UI.page #F5F4EF, BRAND.black for UI
- * text and borders) stay separate and unchanged.
+ * The solid wallpaper presets (Black #191919, Charcoal #3D3D3D, Off-white #F9F9F9, as chosen by the client). The Step 3
+ * chips show these same values. Wallpaper colors only: the app's own colors (UI.page #F5F4EF, BRAND.black for UI text
+ * and borders) stay separate and unchanged.
  */
 export const WALLPAPER_BLACK = '#191919'
-export const WALLPAPER_CHARCOAL = '#212121'
-export const WALLPAPER_OFF_WHITE = '#E3E3E3'
+export const WALLPAPER_CHARCOAL = '#3D3D3D'
+export const WALLPAPER_OFF_WHITE = '#F9F9F9'
 
 /**
  * The chip row on step 3 (plus Custom), in this order. Solid values are stored as "#RRGGBB"; "gradient" stands for the

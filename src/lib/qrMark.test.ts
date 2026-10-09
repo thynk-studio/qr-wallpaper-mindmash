@@ -90,7 +90,7 @@ const CASES: { name: string; bg: string; modules: string; inverted: boolean; jsq
   { name: 'a custom pure black', bg: BRAND.black, modules: BRAND.white, inverted: true, jsqrBoth: true },
   { name: 'Charcoal', bg: WALLPAPER_CHARCOAL, modules: BRAND.white, inverted: true, jsqrBoth: true },
   { name: 'a custom indigo', bg: BRAND.indigo, modules: BRAND.white, inverted: true, jsqrBoth: false },
-  { name: 'Off-white (#E3E3E3)', bg: WALLPAPER_OFF_WHITE, modules: BRAND.black, inverted: false, jsqrBoth: true },
+  { name: 'Off-white (#F9F9F9)', bg: WALLPAPER_OFF_WHITE, modules: BRAND.black, inverted: false, jsqrBoth: true },
   { name: 'the default gradient (Mindmash)', bg: DEFAULT_BG, modules: BRAND.white, inverted: true, jsqrBoth: true },
   { name: 'the Custom gradient (Bottom, navy and indigo)', bg: 'gradient:bottom:#0E1A27:#5363EE', modules: BRAND.white, inverted: true, jsqrBoth: true },
   { name: 'a light custom gradient', bg: 'gradient:bottom:#F4F1E8:#FFFFFF', modules: BRAND.black, inverted: false, jsqrBoth: true },
