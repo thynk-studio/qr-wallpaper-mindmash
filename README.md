@@ -1,6 +1,6 @@
-# QR Wallpaper · Mindmash edition (concept)
+# QR Wallpaper · Mindmash edition
 
-Concept proposal by THYNK Studio. Not an official Mindmash product. Do not share publicly before approval.
+By THYNK Studio, live for Mindmash at https://mindmash-wallpaper.vercel.app/
 
 Mindmash members turn their LinkedIn QR code into a lock screen wallpaper in four steps. Everything runs in the browser: no account, no backend, nothing uploaded, no fonts or scripts from other servers. Inputs stay in `localStorage` on the device, and "Delete my data" clears them.
 

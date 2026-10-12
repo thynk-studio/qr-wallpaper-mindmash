@@ -2,7 +2,7 @@
 
 QR Wallpaper in the Mindmash brand. Same app, same flow, same layout rules as the Bits & Pretzels edition. Only the brand layer changes: colors, gradients, fonts, logo, QR code (no card) and center mark, welcome screen and button shape.
 
-Status: concept proposal, not an official Mindmash product. The page title and description say so, and the page stays out of search engines (noindex). Do not use "official" wording until Mindmash has approved it.
+Status: live and adopted by Mindmash (https://mindmash-wallpaper.vercel.app/). The page still stays out of search engines (noindex and robots.txt).
 
 Source: the Mindmash brand sheet (colors, fonts) and three logo SVGs supplied on 3 Oct 2026, checked against https://www.mindmash.club/ on 7 Oct 2026. The site confirms navy `#0E1A27`, blue `#3545D6` and lime `#C2F84B`, and shows flat color blocks and subtle corner radii. Mindmash is a curated AI networking community in Munich ("Ideas. Connections. Future."). Values marked (derived) are my own proposals built on the brand sheet, not taken from it.
 
