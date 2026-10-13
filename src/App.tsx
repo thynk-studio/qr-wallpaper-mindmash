@@ -22,7 +22,7 @@ import { normalizeLinkedIn, profileNameFrom } from './lib/linkedin'
 import { QR_MARK_SRC } from './lib/qrMark'
 import { detectPlatform, detectScreen, guessPreset, isPlausiblePhone } from './lib/screenSize'
 import { saveImage, type SaveOutcome } from './lib/share'
-import { clearData, loadData, saveData, type SavedData } from './lib/storage'
+import { clearData, loadData, saveData, withoutPlaceholder, type SavedData } from './lib/storage'
 
 const DEFAULTS: SavedData = {
   url: '',
@@ -40,10 +40,10 @@ function initialData(): SavedData {
   const bg = normalizeBackground(saved.bg)
   return {
     url: profileNameFrom(str(saved.url, '')),
-    // Older versions allowed longer text: keep it within today's limits.
-    name: str(saved.name, '').slice(0, NAME_MAX),
-    title: str(saved.title, '').slice(0, TITLE_MAX),
-    company: str(saved.company, '').slice(0, COMPANY_MAX),
+    // Older versions allowed longer text: keep it within today's limits. Leftover placeholder words load as empty.
+    name: withoutPlaceholder('name', str(saved.name, '')).slice(0, NAME_MAX),
+    title: withoutPlaceholder('title', str(saved.title, '')).slice(0, TITLE_MAX),
+    company: withoutPlaceholder('company', str(saved.company, '')).slice(0, COMPANY_MAX),
     // Nothing saved yet, or a value that isn't valid: the default gradient (black only when chosen).
     bg: bg ?? DEFAULT_BG,
     gradient: parseGradient(saved.gradient) ?? { ...GRADIENT_DEFAULT },

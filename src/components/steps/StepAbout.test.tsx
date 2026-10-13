@@ -2,12 +2,28 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { StepAbout } from './StepAbout'
 
-const render = (compact: boolean) =>
-  renderToStaticMarkup(<StepAbout name="" title="" company="" qrOnly={false} onChange={() => {}} preview={() => <canvas data-testid="preview" />} compact={compact} />)
+const render = (compact: boolean, text = { name: '', title: '', company: '' }) =>
+  renderToStaticMarkup(<StepAbout {...text} qrOnly={false} onChange={() => {}} preview={() => <canvas data-testid="preview" />} compact={compact} />)
 
 const inputTag = (html: string, id: string) => html.match(new RegExp(`<input id="${id}"[^>]*>`))?.[0] ?? ''
 
 describe('Step 2 fields', () => {
+  it('start empty: the hints are placeholders, not values, and the counters start at 0', () => {
+    const html = render(false)
+    expect(inputTag(html, 'f-name')).toContain('placeholder="Your name"')
+    expect(inputTag(html, 'f-title')).toContain('placeholder="Your title"')
+    expect(inputTag(html, 'f-company')).toContain('placeholder="Your company"')
+    for (const id of ['f-name', 'f-title', 'f-company']) expect(inputTag(html, id)).toContain('value=""')
+    expect(html).toContain('0/40')
+    expect(html.match(/0\/25/g)).toHaveLength(2)
+  })
+
+  it('typed text is the whole value, nothing in front of it', () => {
+    const html = render(false, { name: 'Daniela', title: '', company: '' })
+    expect(inputTag(html, 'f-name')).toContain('value="Daniela"')
+    expect(html).toContain('7/40')
+  })
+
   it('Enter key hints: Name and Job title "next", Company "done"', () => {
     const html = render(false)
     expect(inputTag(html, 'f-name')).toContain('enterKeyHint="next"')

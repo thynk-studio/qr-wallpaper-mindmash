@@ -11,6 +11,10 @@ import { collapsible, focusRing, helpClass, inputClass, labelHint, labelRow, ste
 export const NAME_MAX = 40
 export const TITLE_MAX = 25
 export const COMPANY_MAX = 25
+/** Hint text shown in an empty field (the placeholder attribute only, never a value, never on the wallpaper). */
+export const NAME_PLACEHOLDER = 'Your name'
+export const TITLE_PLACEHOLDER = 'Your title'
+export const COMPANY_PLACEHOLDER = 'Your company'
 /** The counter turns blue this many characters before the limit, and red at the limit. */
 const WARN_BEFORE = 5
 /** The preview shrinks so it fits above the bottom bar, but never below this height (then the step scrolls). */
@@ -165,9 +169,9 @@ export function StepAbout({ name, title, company, qrOnly, onChange, preview, pre
       {/* "Show QR code only" hides the fields (they keep their text) and gives the preview their room. */}
       {!qrOnly && (
         <>
-          <LimitedField id="f-name" label="Name" value={name} max={NAME_MAX} placeholder="Your name" autoComplete="name" enterKeyHint="next" onChange={(name) => onChange({ name })} onFocus={onFieldFocus} />
-          <LimitedField id="f-title" label="Job title" value={title} max={TITLE_MAX} placeholder="Your title" autoComplete="organization-title" enterKeyHint="next" onChange={(title) => onChange({ title })} onFocus={onFieldFocus} />
-          <LimitedField id="f-company" label="Company" value={company} max={COMPANY_MAX} placeholder="Your company" autoComplete="organization" enterKeyHint="done" onChange={(company) => onChange({ company })} onFocus={onFieldFocus} />
+          <LimitedField id="f-name" label="Name" value={name} max={NAME_MAX} placeholder={NAME_PLACEHOLDER} autoComplete="name" enterKeyHint="next" onChange={(name) => onChange({ name })} onFocus={onFieldFocus} />
+          <LimitedField id="f-title" label="Job title" value={title} max={TITLE_MAX} placeholder={TITLE_PLACEHOLDER} autoComplete="organization-title" enterKeyHint="next" onChange={(title) => onChange({ title })} onFocus={onFieldFocus} />
+          <LimitedField id="f-company" label="Company" value={company} max={COMPANY_MAX} placeholder={COMPANY_PLACEHOLDER} autoComplete="organization" enterKeyHint="done" onChange={(company) => onChange({ company })} onFocus={onFieldFocus} />
         </>
       )}
       {/* Hidden while the keyboard is open; 24 px above it (the 14 px gap plus 10). The whole preview is the button

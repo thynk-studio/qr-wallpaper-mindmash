@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { backgroundValue, DEFAULT_BACKGROUND, DEFAULT_BG, normalizeBackground, parseBackground, parseGradient } from './background'
-import { clearData, loadData, saveData, type SavedData } from './storage'
+import { clearData, loadData, saveData, withoutPlaceholder, type SavedData } from './storage'
 
 const store = new Map<string, string>()
 const localStorage = {
@@ -26,6 +26,25 @@ describe('storage', () => {
     clearData()
     expect(store.size).toBe(0)
     expect(loadData()).toBeNull()
+  })
+})
+
+describe('leftover placeholder words in saved text', () => {
+  it('load as empty, so typing starts from nothing', () => {
+    expect(withoutPlaceholder('name', 'Your Name')).toBe('')
+    expect(withoutPlaceholder('name', ' your name ')).toBe('')
+    expect(withoutPlaceholder('title', 'Your Title')).toBe('')
+    expect(withoutPlaceholder('company', 'Company')).toBe('')
+    expect(withoutPlaceholder('company', 'Your company')).toBe('')
+  })
+
+  it('real text stays as it is', () => {
+    expect(withoutPlaceholder('name', 'Daniela')).toBe('Daniela')
+    expect(withoutPlaceholder('title', 'Founder')).toBe('Founder')
+    expect(withoutPlaceholder('company', 'THYNK Studio')).toBe('THYNK Studio')
+    expect(withoutPlaceholder('company', 'Company X')).toBe('Company X')
+    // Only whole values: text typed after a placeholder is left for the person to fix.
+    expect(withoutPlaceholder('name', 'Your NameDaniela')).toBe('Your NameDaniela')
   })
 })
 

@@ -3,7 +3,8 @@ import jsQR from 'jsqr'
 import { readFileSync } from 'node:fs'
 import QRCode from 'qrcode'
 import { beforeAll, describe, expect, it } from 'vitest'
-import { QR_MARK_DIAMETER, QR_MARK_ICON_FILL, QR_MARK_MAX_VERSION } from '../config/layout'
+import { QR_LABEL, QR_MARK_DIAMETER, QR_MARK_ICON_FILL, QR_MARK_MAX_VERSION } from '../config/layout'
+import { COMPANY_PLACEHOLDER, NAME_PLACEHOLDER, TITLE_PLACEHOLDER } from '../components/steps/StepAbout'
 import { SIZE_PRESETS } from '../config/presets'
 import { BRAND, WALLPAPER_BLACK, WALLPAPER_CHARCOAL, WALLPAPER_OFF_WHITE } from '../config/tokens'
 import { DEFAULT_BG } from './background'
@@ -138,6 +139,25 @@ describe('rendered wallpapers scan, with the center mark', () => {
     // Just inside the mark's circle edge: the circle is drawn in the module color (navy reads as dark with black modules).
     const edge = pixel(cx, cy - (d / 2) * QR_MARK_ICON_FILL * 0.97)
     expect(contrastRatio(hex(edge), modules)).toBeLessThan(1.5)
+  })
+})
+
+describe('empty name, title and company on the exported wallpaper', () => {
+  it('draws no placeholder words, only the label, and the code still scans', () => {
+    const { width: W, height: H } = SIZE_PRESETS.iphone
+    const canvas = createCanvas(W, H)
+    const ctx = canvas.getContext('2d') as unknown as CanvasRenderingContext2D
+    const drawn: string[] = []
+    const fillText = ctx.fillText.bind(ctx)
+    ctx.fillText = (text: string, x: number, y: number, maxWidth?: number) => {
+      drawn.push(text)
+      return maxWidth === undefined ? fillText(text, x, y) : fillText(text, x, y, maxWidth)
+    }
+    renderWallpaper(ctx, W, H, { url: URL_, name: '', title: '', company: '', bg: DEFAULT_BG, qrMark: mark })
+    expect(drawn).toEqual([QR_LABEL])
+    const words = [NAME_PLACEHOLDER, TITLE_PLACEHOLDER, COMPANY_PLACEHOLDER, 'Your Name', 'Your Title', 'Company'].map((w) => w.toLowerCase())
+    for (const text of drawn) for (const w of words) expect(text.toLowerCase()).not.toContain(w)
+    expect(decodeBoth(ctx.getImageData(0, 0, W, H))).toBe(URL_)
   })
 })
 
